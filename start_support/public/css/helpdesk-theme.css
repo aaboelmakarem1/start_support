@@ -1,0 +1,96 @@
+/* Start Support theme bridge for the Helpdesk agent UI (Phase 0 PoC).
+   Maps frappe-ui's semantic variables onto the Start Support tokens in tokens.css.
+   Load order: tokens.css, then this file, after helpdesk's own stylesheet.
+
+   Specificity: frappe-ui defines its variables on `:root` and `[data-theme=dark]` (0,1,0).
+   `html:root` / `html[data-theme]` (0,1,1) win without !important. Token values switch
+   with data-theme (see tokens.css). Only var() references to tokens here, no raw colours.
+
+   Accent policy (decision 2026-12-06): lime is used only for focus rings, the active
+   sidebar item and selected states (switch "on"). Solid/primary buttons are neutral. */
+
+html:root,
+html[data-theme] {
+  /* Page, sidebar and panels */
+  --surface-base: var(--bg-100);
+  --surface-white: var(--surface-100);
+  --surface-sidebar: var(--bg-000);
+  --surface-modal: var(--surface-200);
+  --surface-menu-bar: var(--surface-200);
+  --surface-cards: var(--surface-100);
+  --surface-gray-1: var(--surface-100);
+  --surface-gray-2: var(--surface-200);
+  --surface-gray-3: var(--surface-300);
+
+  /* Text */
+  --ink-gray-9: var(--ink);
+  --ink-gray-8: var(--ink);
+  --ink-gray-7: var(--ink-soft);
+  --ink-gray-6: var(--ink-2);
+  --ink-gray-5: var(--ink-2);
+  --ink-gray-4: var(--ink-3);
+
+  /* Borders */
+  --outline-gray-1: var(--border-subtle);
+  --outline-gray-2: var(--border-subtle);
+  --outline-gray-3: var(--border-control);
+  --outline-gray-4: var(--border-control);
+  --outline-gray-modals: var(--border-subtle);
+
+  /* Status colours (SLA meaning only, per design rules) */
+  --ink-green-6: var(--success);
+  --surface-green-2: var(--success-subtle);
+  --ink-amber-7: var(--warning);
+  --surface-amber-2: var(--warning-subtle);
+  --ink-red-6: var(--danger);
+  --surface-red-3: var(--danger-subtle);
+  --ink-blue-6: var(--info);
+  --surface-blue-2: var(--info-subtle);
+}
+
+/* Solid / primary buttons, checkbox ticks and switch tracks all use frappe-ui's
+   `--surface-gray-10/9/8` fill with `--ink-base` text. Make that fill a neutral
+   dark button with light text in both themes. */
+html:root,
+html[data-theme="light"] {
+  --surface-gray-10: var(--ink-soft);
+  --surface-gray-9: var(--ink-2);
+  --surface-gray-8: var(--ink);
+  --ink-base: var(--surface-100);
+}
+html[data-theme="dark"] {
+  --surface-gray-10: var(--surface-300);
+  --surface-gray-9: var(--surface-200);
+  --surface-gray-8: var(--surface-100);
+  --ink-base: var(--ink);
+}
+/* On dark surfaces the neutral fill needs an edge to read as a button. */
+html[data-theme="dark"] button.bg-surface-gray-10 {
+  box-shadow: inset 0 0 0 1px var(--border-control);
+}
+
+/* Lime, allowed place 1: visible 2px focus ring (design rules: accessibility). */
+html[data-theme] :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Lime, allowed place 2: active sidebar item. Helpdesk v16 (frappe-ui sidebar item) and the older SidebarLink mark the
+   active item with `bg-surface-elevation-3 shadow-sm`; that pair is used only there. */
+html[data-theme] :is(.cursor-pointer, .group\/sidebar-item).bg-surface-elevation-3.shadow-sm {
+  background-color: var(--accent-subtle);
+  box-shadow: inset 2px 0 0 var(--accent);
+  color: var(--accent-ink);
+}
+html[dir="rtl"][data-theme] :is(.cursor-pointer, .group\/sidebar-item).bg-surface-elevation-3.shadow-sm {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+html[data-theme] :is(.cursor-pointer, .group\/sidebar-item).bg-surface-elevation-3.shadow-sm span,
+html[data-theme] :is(.cursor-pointer, .group\/sidebar-item).bg-surface-elevation-3.shadow-sm svg {
+  color: var(--accent-ink);
+}
+
+/* Lime, allowed place 3: selected state of switches (reka-ui SwitchRoot). */
+html[data-theme] button[role="switch"][data-state="checked"] {
+  background-color: var(--accent);
+}

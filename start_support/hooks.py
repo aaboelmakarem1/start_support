@@ -2,13 +2,13 @@ app_name = "start_support"
 app_title = "Start Support"
 app_publisher = "Start Dynamics"
 app_description = "Omnichannel customer support built on Frappe Helpdesk"
-app_email = "dev@start-support.local"
-app_license = "mit"
+app_email = "info@startdynamics.co"
+app_license = "agpl-3.0"
 
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["helpdesk"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -159,13 +159,26 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"HD Ticket": {
+		"validate": "start_support.overrides.hd_ticket.validate",
+	},
+}
+
+# Fixtures
+# --------
+# Only records owned by the "Start Support" module are exported, so Helpdesk's own
+# customisations are never captured.
+fixtures = [
+	{"dt": "Custom Field", "filters": [["module", "=", "Start Support"]]},
+	{"dt": "Property Setter", "filters": [["module", "=", "Start Support"]]},
+]
+
+# Helpdesk agent UI theming
+# -------------------------
+# start_support/www/helpdesk/ takes precedence over helpdesk's page of the same route
+# (Frappe resolves www pages and Jinja templates in reverse install order). It renders
+# helpdesk's own built template unchanged and only adds the brand stylesheets.
 
 # Scheduled Tasks
 # ---------------

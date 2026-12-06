@@ -30,4 +30,4 @@ Pre-commit is configured to use the following tools for checking and formatting 
 
 ### License
 
-mit
+AGPL-3.0 (aligned with Frappe Helpdesk, which this app extends). Pending legal review.

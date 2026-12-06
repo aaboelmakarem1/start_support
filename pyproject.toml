@@ -1,11 +1,12 @@
 [project]
 name = "start_support"
 authors = [
-    { name = "Start Dynamics", email = "dev@start-support.local"}
+    { name = "Start Dynamics", email = "info@startdynamics.co"}
 ]
 description = "Omnichannel customer support built on Frappe Helpdesk"
 requires-python = ">=3.14"
 readme = "README.md"
+license = { text = "AGPL-3.0" }
 dynamic = ["version"]
 dependencies = [
     # "frappe~=16.0.0" # Installed and managed by bench.
@@ -63,3 +64,7 @@ typing-modules = ["frappe.types.DF"]
 quote-style = "double"
 indent-style = "tab"
 docstring-code-format = true
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+helpdesk = ">=16.0.0,<17.0.0"
