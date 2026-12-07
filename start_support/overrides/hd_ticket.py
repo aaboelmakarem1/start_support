@@ -32,9 +32,9 @@ SERVER_OWNED_FIELDS = (
 	"ss_reopened_at",
 )
 
-# Roles that may resolve a "Needs tenant review" ticket by hand. Spec 1.2 maps the
-# Support Manager role here; until then only System Manager may.
-TENANT_MANAGER_ROLES = ("System Manager",)
+# Roles that may resolve a "Needs tenant review" ticket by hand: the Support Manager,
+# which is Helpdesk's Agent Manager role (Spec 1.2 §6.1, decision P1).
+TENANT_MANAGER_ROLES = ("Agent Manager",)
 
 TENANT_EVENT_FLAG = "ss_tenant_event"
 

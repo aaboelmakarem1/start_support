@@ -18,6 +18,8 @@
   "default_project",
   "section_products",
   "products",
+  "section_members",
+  "members",
   "notes"
  ],
  "fields": [
@@ -102,6 +104,18 @@
    "options": "Support Tenant Product"
   },
   {
+   "fieldname": "section_members",
+   "fieldtype": "Section Break",
+   "label": "Members"
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Support Tenant Member",
+   "description": "Customer contacts who belong to this tenant. A Customer Administrator sees the customer's tickets only for their tenants. When the customer has exactly one active tenant and the administrator is listed in none, they belong to that tenant."
+  },
+  {
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
@@ -109,7 +123,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 12:00:00.000000",
+ "modified": "2026-12-07 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Start Support",
  "name": "Support Tenant",
@@ -117,23 +131,30 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "permlevel": 0,
+   "role": "System Manager",
    "create": 1,
    "delete": 1,
    "email": 1,
    "export": 1,
-   "permlevel": 0,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
    "share": 1,
    "write": 1
   },
   {
    "permlevel": 0,
+   "role": "Agent Manager",
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Agent Manager"
+   "share": 1,
+   "write": 1
   },
   {
    "permlevel": 0,

@@ -410,11 +410,13 @@ class TestRestrictedFields(DataModelTestCase):
 		self.assertEqual(frappe.db.get_value("Ticket Event", self.event.name, "technical_snapshot"), TECH_TEXT)
 		self.assertNotIn(TECH_TEXT, self.event.data or "")  # never copied into `data`
 
-	def test_no_role_has_permlevel_1(self):
+	def test_no_customer_role_has_permlevel_1(self):
+		# Spec 1.2 grants permlevel 1 to internal roles only; the full matrix is in
+		# test_permissions.TestRestrictedFieldMatrix.
 		for doctype in ("HD Ticket", "Ticket Event"):
 			with self.subTest(doctype=doctype):
-				perms = [p for p in frappe.get_meta(doctype).permissions if p.permlevel == 1]
-				self.assertEqual(perms, [], f"{doctype} has permlevel-1 rules before spec 1.2")
+				roles = {p.role for p in frappe.get_meta(doctype).permissions if p.permlevel == 1}
+				self.assertFalse(roles & {"HD Customer", "HD Customer Manager", "Agent", "Guest", "All"})
 
 	def test_hd_ticket_hides_restricted_fields(self):
 		frappe.set_user(self.reader)

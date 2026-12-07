@@ -147,13 +147,17 @@ required_apps = ["helpdesk"]
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+# Spec 1.2: these are ANDed with Helpdesk's own hooks, so they only narrow access.
+permission_query_conditions = {
+	"HD Ticket": "start_support.permissions.hd_ticket.permission_query_conditions",
+	"Ticket Event": "start_support.permissions.ticket_event.permission_query_conditions",
+}
+
+has_permission = {
+	"HD Ticket": "start_support.permissions.hd_ticket.has_permission",
+	"Ticket Event": "start_support.permissions.ticket_event.has_permission",
+	"Comment": "start_support.permissions.comment.has_permission",
+}
 
 # Document Events
 # ---------------
@@ -164,6 +168,10 @@ doc_events = {
 		"validate": "start_support.overrides.hd_ticket.validate",
 		"on_update": "start_support.overrides.hd_ticket.on_update",
 	},
+	# Spec 1.2 §3.2: customer users never hold a desk role (AC-014).
+	"User": {"validate": "start_support.permissions.user.validate"},
+	# Spec 1.2 §9.3 G4: internal comment files stay off customer-visible records.
+	"File": {"before_insert": "start_support.permissions.file.before_insert"},
 }
 
 # Idempotent setup after every migrate (Spec 1.1 §6): adds missing Start Support rows
@@ -215,16 +223,31 @@ fixtures = [
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "start_support.custom.task.CustomTaskMixin"
-# }
+# Spec 1.2 §9.3 G1/G2: guards on two Helpdesk document methods.
+extend_doctype_class = {
+	"HD Ticket": ["start_support.overrides.hd_ticket_class.HDTicketGuards"],
+}
 
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "start_support.event.get_events"
-# }
+# Spec 1.2 §9.3, decision P7 (and G1 for assign_to): for customer callers, internal
+# addresses are stripped and ticket assignment is refused. Agents pass straight through.
+_CUSTOMER_API = "start_support.permissions.customer_api"
+override_whitelisted_methods = {
+	"frappe.client.get": f"{_CUSTOMER_API}.get",
+	"frappe.client.get_list": f"{_CUSTOMER_API}.get_list",
+	"frappe.client.get_count": f"{_CUSTOMER_API}.get_count",
+	"frappe.client.get_value": f"{_CUSTOMER_API}.get_value",
+	"frappe.client.set_value": f"{_CUSTOMER_API}.set_value",
+	"frappe.client.insert": f"{_CUSTOMER_API}.insert",
+	"frappe.desk.reportview.get": f"{_CUSTOMER_API}.reportview_get",
+	"frappe.desk.reportview.export_query": f"{_CUSTOMER_API}.export_query",
+	"run_doc_method": f"{_CUSTOMER_API}.run_doc_method",
+	"helpdesk.helpdesk.doctype.hd_ticket.api.get_one": f"{_CUSTOMER_API}.get_one",
+	"frappe.desk.form.assign_to.add": f"{_CUSTOMER_API}.assign_to_add",
+	"frappe.desk.form.assign_to.add_multiple": f"{_CUSTOMER_API}.assign_to_add_multiple",
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

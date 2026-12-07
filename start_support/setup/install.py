@@ -1,4 +1,4 @@
-"""Idempotent setup run after every migrate (Spec 1.1 §6).
+"""Idempotent setup run after every migrate (Spec 1.1 §6, Spec 1.2 §12).
 
 Helpdesk owns the "Default" HD Ticket Template, so its rows are not shipped as a
 fixture (that would overwrite user edits on every migrate). This step only ADDS the
@@ -29,6 +29,15 @@ AGENT_TEMPLATE_FIELDS = (
 
 
 def after_migrate():
+	from start_support.setup.permissions import (
+		check_helpdesk_perm_drift,
+		ensure_roles,
+		ensure_ticket_permissions,
+	)
+
+	ensure_roles()  # Spec 1.2 §3
+	ensure_ticket_permissions()  # Spec 1.2 §5
+	check_helpdesk_perm_drift()  # Spec 1.2 R2
 	add_default_template_fields()
 
 

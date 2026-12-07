@@ -28,6 +28,7 @@ class SupportTenant(Document):
 				title=_("Invalid Tenant ID"),
 			)
 		self.validate_products()
+		self.validate_members()
 		self.validate_default_project()
 		self.set_verification()
 
@@ -37,6 +38,28 @@ class SupportTenant(Document):
 			if row.product in seen:
 				frappe.throw(_("Product {0} is listed twice.").format(frappe.bold(row.product)))
 			seen.add(row.product)
+
+	def validate_members(self):
+		"""Members must be contacts of the tenant's customer (Spec 1.2 §6.2)."""
+		customer_contacts = set(
+			frappe.get_all(
+				"HD Customer Member",
+				filters={"parenttype": "HD Customer", "parent": self.hd_customer},
+				pluck="contact_name",
+			)
+		)
+		seen = set()
+		for row in self.members:
+			if row.contact in seen:
+				frappe.throw(_("Contact {0} is listed twice.").format(frappe.bold(row.contact)))
+			seen.add(row.contact)
+			if row.contact not in customer_contacts:
+				frappe.throw(
+					_("Contact {0} is not a member of customer {1}.").format(
+						frappe.bold(row.contact), frappe.bold(self.hd_customer)
+					),
+					title=_("Contact and customer do not match"),
+				)
 
 	def validate_default_project(self):
 		if not self.default_project:
