@@ -138,6 +138,7 @@ class TestHelpdeskThemeBrowser(IntegrationTestCase):
 		    st.badge = probe('<div class="rounded-full text-ink-violet-7 bg-surface-violet-2">Due in 2h</div>');
 		    st.button = probe('<button class="text-ink-blue-5 bg-surface-blue-2">Start now</button>');
 		    st.box = probe('<input type="checkbox" data-slot="control" checked>');
+		    st.logo = probe('<svg width="10" height="10"><path d="M0 0H10V10Z" fill="#7D42FB"></path></svg>').querySelector('path');
 		    st.phase = 1; st.t = Date.now(); return false;
 		  }
 		  if (st.phase === 1) {
@@ -157,6 +158,7 @@ class TestHelpdeskThemeBrowser(IntegrationTestCase):
 		      button: getComputedStyle(st.button).backgroundColor, neutral: (() => { const d = document.createElement('button');
 		        d.style.backgroundColor = 'var(--surface-gray-2)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })(),
 		      box: getComputedStyle(st.box).color, accent: color('var(--accent)'),
+		      logoTile: getComputedStyle(st.logo).fill, surface300: color('var(--surface-300)'),
 		    };
 		    document.getElementById('app-header').id = 'ss-app-header-hidden';
 		    el.remove();
@@ -188,6 +190,7 @@ class TestHelpdeskThemeBrowser(IntegrationTestCase):
 		self.assertEqual(r["badge"], r["success"])  # violet SLA badge -> success
 		self.assertEqual(r["button"], r["neutral"])  # blue button -> neutral
 		self.assertEqual(r["box"], r["accent"])  # checked box -> accent
+		self.assertEqual(r["logoTile"], r["surface300"])  # violet Helpdesk logo tile -> neutral
 		self.assertFalse(r["drawnWithoutAnchor"])
 		self.assertTrue(r["redrawn"])
 		self.assertTrue(r["pageAlive"])

@@ -118,6 +118,12 @@ html[data-theme] .rounded-full.text-ink-violet-7.bg-surface-violet-2 {
   background-color: var(--success-subtle);
 }
 
+/* T-5: Helpdesk's own logo tile (onboarding "Welcome" panel, setup pages) is a
+   hard-coded violet fill; make it a neutral surface. */
+html[data-theme] svg path[fill="#7D42FB" i] {
+  fill: var(--surface-300);
+}
+
 /* T-6: selected list rows use the accent tint (the header row keeps its own style). */
 html[data-theme] .grid.items-center.gap-4.px-2:not(.bg-surface-gray-2):has(> div input[type="checkbox"]:checked) {
   background-color: var(--accent-subtle);
