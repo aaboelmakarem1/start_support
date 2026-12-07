@@ -247,6 +247,8 @@ override_whitelisted_methods = {
 	"helpdesk.helpdesk.doctype.hd_ticket.api.get_one": f"{_CUSTOMER_API}.get_one",
 	"frappe.desk.form.assign_to.add": f"{_CUSTOMER_API}.assign_to_add",
 	"frappe.desk.form.assign_to.add_multiple": f"{_CUSTOMER_API}.assign_to_add_multiple",
+	# Chained after Helpdesk's own override: hides ss_ quick filters on the portal.
+	"frappe.desk.form.load.getdoctype": f"{_CUSTOMER_API}.getdoctype",
 }
 #
 # each overriding function accepts a `data` argument;

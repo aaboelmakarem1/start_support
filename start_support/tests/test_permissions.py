@@ -439,7 +439,14 @@ class TestCustomerAddresses(PermissionTestCase):
 				"reference_name": self.tA1,
 			}
 		).insert(ignore_permissions=True)
-		frappe.db.set_value("Communication", self.communication.name, "owner", self.cs)
+		# get_last_communication picks the newest by creation; make ours clearly the
+		# newest so no other Communication on the ticket can tie with it.
+		frappe.db.set_value(
+			"Communication",
+			self.communication.name,
+			{"owner": self.cs, "creation": frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=5)},
+			update_modified=False,
+		)
 		self.internal = {self.cs, self.am, self.mgmt, self.tech}
 
 	def assert_no_internal(self, payload):
@@ -450,6 +457,7 @@ class TestCustomerAddresses(PermissionTestCase):
 	def test_last_communication_is_stripped_for_customers(self):
 		frappe.set_user(self.a1)
 		last = frappe.get_doc("HD Ticket", self.tA1).get_last_communication()
+		self.assertEqual(last["name"], self.communication.name)
 		self.assertNotIn("bcc", last)
 		self.assert_no_internal(last)
 		self.assertIn(self.a1, last["recipients"])
@@ -732,3 +740,78 @@ class TestPermissionDrift(DataModelTestCase):
 		}
 		for row in (("Agent", 0), ("Agent Manager", 0), ("HD Customer", 0), ("HD Customer Manager", 0)):
 			self.assertIn(row, roles)
+
+
+class TestAutoAssignment(PermissionTestCase):
+	"""Assignment Rules still assign tickets that customers raise. They call
+	assign_to._add directly, so the G1 guard on the whitelisted assign_to.add (which
+	refuses customer callers) is bypassed by design."""
+
+	def tearDown(self):
+		# The rule is rolled back with the class, but Frappe caches the rule map in
+		# Redis; drop it so no rolled-back rule stays cached (K-9).
+		from frappe.cache_manager import clear_doctype_map
+
+		clear_doctype_map("Assignment Rule", "HD Ticket")
+		super().tearDown()
+
+	def test_rule_assigns_a_ticket_raised_by_a_customer(self):
+		from frappe.cache_manager import clear_doctype_map
+
+		subject = f"SS-AUTO-{self.suffix}"
+		rule = frappe.get_doc(
+			{
+				"doctype": "Assignment Rule",
+				"name": f"SS Test Rule {self.suffix}",
+				"document_type": "HD Ticket",
+				"priority": 10,
+				"rule": "Round Robin",
+				"assign_condition": f"status == 'Open' and subject == '{subject}'",
+				"users": [{"user": self.cs}],
+				"assignment_days": [
+					{"day": d}
+					for d in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+				],
+			}
+		).insert(ignore_permissions=True)
+		clear_doctype_map("Assignment Rule", "HD Ticket")
+
+		frappe.set_user(self.a1)
+		# The manual path is refused for this customer...
+		with self.assertRaises(frappe.PermissionError):
+			customer_api.assign_to_add(args={"doctype": "HD Ticket", "name": self.tA1, "assign_to": [self.cs]})
+		# ...while the rule assigns the ticket they raise.
+		ticket = frappe.get_doc({"doctype": "HD Ticket", "subject": subject, "description": "auto"}).insert()
+		frappe.set_user("Administrator")
+
+		todo = frappe.get_all(
+			"ToDo",
+			filters={"reference_type": "HD Ticket", "reference_name": ticket.name, "status": "Open"},
+			fields=["allocated_to", "assignment_rule"],
+		)
+		self.assertEqual([(t.allocated_to, t.assignment_rule) for t in todo], [(self.cs, rule.name)])
+		self.assertIn(self.cs, frappe.db.get_value("HD Ticket", ticket.name, "_assign"))
+
+
+class TestPortalQuickFilters(PermissionTestCase):
+	"""1.2 follow-up: the ss_ standard filters are hidden from customers only."""
+
+	def ticket_meta(self, user):
+		frappe.set_user(user)
+		frappe.local.response = frappe._dict(docs=[])
+		customer_api.getdoctype(doctype="HD Ticket")
+		meta = next(
+			(d if isinstance(d, dict) else d.as_dict())
+			for d in frappe.local.response.docs
+			if (d.get("name") if isinstance(d, dict) else d.name) == "HD Ticket"
+		)
+		frappe.set_user("Administrator")
+		return {f["fieldname"] for f in meta["fields"] if f.get("in_standard_filter")}
+
+	def test_customers_get_no_ss_standard_filters(self):
+		for user in (self.a1, self.admin_a):
+			with self.subTest(user=user):
+				self.assertFalse({f for f in self.ticket_meta(user) if f.startswith("ss_")})
+
+	def test_agents_keep_ss_standard_filters(self):
+		self.assertTrue({"ss_tenant_id", "ss_project", "ss_product", "ss_category"} <= self.ticket_meta(self.cs))

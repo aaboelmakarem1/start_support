@@ -1,0 +1,22 @@
+# Pre-launch checklist (Start Support)
+
+Items that must be closed or explicitly accepted before go-live. Each links to the record
+that raised it. Status as of 2026-12-07.
+
+## Open items
+
+| # | Item | Source | Owner | Status |
+|---|---|---|---|---|
+| 1 | **Search API leak test.** Prove that Helpdesk's search (`helpdesk.api.search.search`) never returns internal comments, permlevel-1 text or other customers' tickets to a customer. Not testable on the current bench (see environment gap E-1). | Spec 1.2 §15.4; E-1 | Dev | Open |
+| 2 | R7: customer CC addresses stay visible to other users of the same ticket | Spec 1.2 §14, decision P7 | Ahmed | Accepted for now; review |
+| 3 | R3: Helpdesk dashboards and stats count across all tickets for any agent | Spec 1.2 §14 | Ahmed | Open (Phase 6 reporting) |
+| 4 | R4: an internal comment's upload sits on the ticket until the comment is posted | Spec 1.2 §10, §14 | Dev | Open |
+| 5 | Non-allowlisted endpoints are not wrapped (e.g. `frappe.desk.reportview.get_count`); `block_endpoints` must stay on in production | Spec 1.2 §15.5 | Ops | Open |
+| 6 | Data retention and anonymisation policy for tickets and events (S7) | Spec 1.1 amendment 3 | Ahmed | Open |
+| 7 | AGPL legal review of building on Helpdesk | ADR-001 | Ahmed | Open |
+
+## Environment gaps
+
+| ID | Gap | Effect | Tied to | Action |
+|---|---|---|---|---|
+| E-1 | Redis on this bench has no RediSearch module (`FT.CREATE` fails in `helpdesk.search.build_index`) | Helpdesk search cannot be built or tested here | Decision D5 (separate bench; `phase-1-plan.md`). The bench is shared with the live `ama.erp` site, so Redis is not changed. | Run checklist item 1 on the separate Start Support bench (or staging) with a Redis that has RediSearch |

@@ -349,3 +349,23 @@ def assign_to_add(**kwargs):
 def assign_to_add_multiple(**kwargs):
 	_refuse_ticket_assignment(kwargs.get("args"))
 	return frappe.call(_previous("frappe.desk.form.assign_to.add_multiple", "assign_to_add_multiple"), **kwargs)
+
+
+# --- portal list filters (1.2 follow-up, 2026-12-07) ----------------------------------
+
+
+@frappe.whitelist()
+def getdoctype(**kwargs):
+	"""Helpdesk's getdoctype override, then: customers get HD Ticket meta without our
+	`ss_` fields as standard filters. The portal ticket list builds its quick filters
+	from them, and customers can't search Support Tenant, Project, Support Product or
+	Support Category. Agents keep them."""
+	result = frappe.call(_previous("frappe.desk.form.load.getdoctype", "getdoctype"), **kwargs)
+	if kwargs.get("doctype") != "HD Ticket" or not caller_is_customer():
+		return result
+	for meta in frappe.local.response.get("docs") or []:
+		if isinstance(meta, dict) and meta.get("name") == "HD Ticket":
+			for field in meta.get("fields") or []:
+				if (field.get("fieldname") or "").startswith("ss_"):
+					field["in_standard_filter"] = 0
+	return result
