@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification Center</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+.n{display:grid;grid-template-columns:32px 1fr auto;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border-subtle);text-decoration:none;color:var(--ink)}
+.n:hover{background:var(--surface-300)}
+.ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:1080px;position:relative;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="inbox" hint-size="232px,948px"></dc-import>
+<div style="flex:999 1 560px;padding:24px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
+<div style="height:28px;width:200px;border-radius:6px;background:var(--surface-300)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div>
+</div>
+</div>
+<div style="position:absolute;inset:52px 0 0 0;background:rgba(3,6,4,.6);display:flex;justify-content:flex-end">
+<aside role="dialog" aria-modal="true" aria-labelledby="nc-title" style="width:440px;max-width:100%;background:var(--surface-200);border-inline-start:1px solid var(--border-subtle);box-shadow:var(--shadow-elevated);display:flex;flex-direction:column">
+<div style="padding:18px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--border-subtle)">
+<div style="display:flex;align-items:center;gap:8px">
+<h1 id="nc-title" style="margin:0;font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.02em">Notifications</h1>
+<span class="ss-badge ss-badge--accent">{{unreadLabel}}</span>
+<div style="flex:1"></div>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button" onClick="{{markAll}}">Mark all as read</button>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Notification preferences" style="width:28px;height:28px;padding:0;justify-content:center"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></button>
+</div>
+<div class="ss-tabs" style="align-self:flex-start"><button class="ss-tab is-active" type="button">All</button><button class="ss-tab" type="button">Mentions</button><button class="ss-tab" type="button">SLA</button><button class="ss-tab" type="button">Assignments</button></div>
+</div>
+<div style="flex:1">
+<div class="ss-eyebrow" style="padding:12px 20px 4px">Today</div>
+<sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+<a class="n" href="Main.dc.html" style="background:{{it.bg}}">
+<span class="ico" style="background:{{it.icoBg}};color:{{it.icoColor}}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"/></svg></span>
+<span style="min-width:0"><span style="display:block;font-size:13px;line-height:19px;font-weight:{{it.weight}}">{{it.title}}</span><span style="display:block;font-size:12px;line-height:17px;color:var(--ink-2);margin-top:2px">{{it.body}}</span><span style="display:block;font-size:11px;color:var(--ink-3);margin-top:4px">{{it.meta}}</span></span>
+<sc-if value="{{it.unread}}" hint-placeholder-val="{{ true }}"><span class="dot" aria-label="Unread"></span></sc-if>
+</a>
+</sc-for>
+</div>
+<div style="padding:12px 20px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--ink-3)">SLA breach and security alerts follow admin policy and can't be muted.</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const read = this.state && this.state.read;
+    const D = { alert:'M8 2l6 11H2zM8 6.5v3M8 11.5v.2', at:'M10.5 8a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM10.5 8v1a2 2 0 004 0V8a6.5 6.5 0 10-2.6 5.2', user:'M8 9a3 3 0 100-6 3 3 0 000 6zM3 14c1-3 9-3 10 0', msg:'M2 3h12v8H6l-4 3z', clock:'M8 14A6 6 0 108 2a6 6 0 000 12zM8 5v3l2 1', check:'M3 8.5l3 3 7-7', redo:'M3 8a5 5 0 109-3M12 2v3H9', task:'M3 3h10v10H3zM5.5 8l2 2 3-4', plus:'M8 3v10M3 8h10' };
+    const T = {
+      danger:['var(--danger-subtle)','var(--danger)'], risk:['var(--risk-subtle)','var(--risk)'], warn:['var(--warning-subtle)','var(--warning)'],
+      internal:['var(--internal-subtle)','var(--internal)'], accent:['var(--accent-subtle)','var(--accent-ink)'], info:['var(--info-subtle)','var(--info)'], ok:['var(--success-subtle)','var(--success)'], plain:['var(--surface-300)','var(--ink-2)']
+    };
+    const data = [
+      ['alert','danger','SLA breached · SUP-4819','POS offline sync, Sahel Logistics. Management notified.','12:31 · SLA Breach',true],
+      ['at','internal','Omar Tarek mentioned you','“Patch is on staging. @Karim can you verify before prod?” on SUP-4821','12:10 · Mention',true],
+      ['clock','risk','SLA at risk · SUP-4821','00:38 left on the resolution target.','12:04 · SLA Warning',true],
+      ['msg','info','Mona Samir replied','“Any update? Closing time is at 4.” on SUP-4821','12:51 · Customer Reply',true],
+      ['user','accent','New assignment · SUP-4806','Assigned to you by Heba Nabil: expense receipts in Arabic.','11:40 · New Assignment',true],
+      ['alert','warn','Escalation · SUP-4825','25% of the routing window passed with no assignment.','11:32 · Escalation',false],
+      ['task','plain','Task due in 1h','“Verify invoice posting, Maadi” on SUP-4821','11:00 · Task Deadline',false],
+      ['redo','risk','Ticket reopened · SUP-4752','Customer says the stock report is still wrong.','10:15 · Reopened',false],
+      ['check','ok','Resolved · SUP-4766','Salma Ahmed resolved “Add user to Maadi branch”.','09:48 · Resolution',false],
+      ['plus','plain','New ticket · SUP-4825','Delta Foods via Email · High','09:30 · New Ticket',false]
+    ];
+    const items = data.map(([d,t,title,body,meta,u]) => { const unread = u && !read; return { d:D[d], icoBg:T[t][0], icoColor:T[t][1], title, body, meta, unread, weight: unread ? 600 : 500, bg: unread ? 'var(--surface-100)' : 'transparent' }; });
+    const n = items.filter(i => i.unread).length;
+    return { items, unreadLabel: n ? n + ' unread' : 'All read', markAll: () => this.setState({ read: true }) };
+  }
+}
+</script>
+</body>
+</html>

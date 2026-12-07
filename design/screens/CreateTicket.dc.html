@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create ticket</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+.sel{appearance:none;height:32px;padding:0 30px 0 12px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%239aa596' stroke-width='1.6'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);font:400 13px var(--font-sans)}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:980px;position:relative;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="inbox" hint-size="232px,848px"></dc-import>
+<div style="flex:999 1 560px;padding:24px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
+<div style="height:28px;width:200px;border-radius:6px;background:var(--surface-300)"></div>
+<div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div>
+</div>
+</div>
+
+<div style="position:absolute;inset:0;background:rgba(3,6,4,.72);display:flex;align-items:flex-start;justify-content:center;padding:56px 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="ct-title" style="width:100%;max-width:720px;background:var(--surface-200);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);box-shadow:var(--shadow-elevated)">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px 0">
+<h1 id="ct-title" style="margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em">New ticket</h1>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Close" style="width:32px;padding:0;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</div>
+
+<div style="padding:20px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="ss-field"><label for="ct-cust">Customer *</label><input id="ct-cust" class="ss-input" value="Nile Retail Group"><span class="ss-field__hint">Tenant nile-retail · 3 open tickets</span></div>
+<div class="ss-field"><label for="ct-contact">Contact *</label><select id="ct-contact" class="sel"><option>Mona Samir · Finance Manager</option><option>Ahmed Fathy · IT</option></select><span class="ss-field__hint">Filtered to Nile Retail Group</span></div>
+<div class="ss-field"><label for="ct-proj">Project</label><select id="ct-proj" class="sel"><option>Nile Retail · StartERP rollout</option></select><span class="ss-field__hint">Default for this customer</span></div>
+<div class="ss-field"><label for="ct-prod">Product</label><select id="ct-prod" class="sel"><option>StartERP · Accounting</option></select></div>
+<div class="ss-field" style="grid-column:1 / -1"><label for="ct-subj">Subject *</label><input id="ct-subj" class="ss-input" value="Sales invoice fails: Item Tax Template is mandatory"></div>
+
+<div style="grid-column:1 / -1;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-md);background:var(--warning-subtle);border:1px solid var(--warning)" role="status">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--warning)" stroke-width="1.6" style="flex:none;margin-top:2px" aria-hidden="true"><path d="M8 2l6 11H2zM8 6.5v3M8 11.5v.2"/></svg>
+<div style="font-size:13px;line-height:19px"><b style="color:var(--warning)">Possible duplicate.</b> <a href="Main.dc.html" style="color:var(--accent-ink)">SUP-4821</a> “Unable to post Sales Invoice after v16 upgrade” is open for the same customer, 2h ago.
+<div style="display:flex;gap:8px;margin-top:8px"><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Add as reply to SUP-4821</button><button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">It's a different issue</button></div></div>
+</div>
+
+<div class="ss-field" style="grid-column:1 / -1"><label for="ct-desc">Description *</label><textarea id="ct-desc" rows="4" style="resize:vertical;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100);color:var(--ink);font:400 13px/19px var(--font-sans)">Maadi branch cashiers can't submit sales invoices since the morning upgrade. Error: “Item Tax Template is mandatory”.</textarea></div>
+<div class="ss-field"><label for="ct-cat">Category *</label><select id="ct-cat" class="sel"><option>Invoicing › Tax</option></select></div>
+<div class="ss-field"><label for="ct-chan">Channel</label><select id="ct-chan" class="sel"><option>Phone</option><option>Email</option><option>WhatsApp</option></select></div>
+<div class="ss-field" style="grid-column:1 / -1"><span style="font:500 12px/16px var(--font-sans);color:var(--ink-2)">Priority *</span>
+<div class="ss-tabs" role="radiogroup" aria-label="Priority" style="align-self:flex-start"><button class="ss-tab" type="button" role="radio" aria-checked="false">Low</button><button class="ss-tab" type="button" role="radio" aria-checked="false">Medium</button><button class="ss-tab" type="button" role="radio" aria-checked="false">High</button><button class="ss-tab is-active" type="button" role="radio" aria-checked="true" style="color:var(--danger)">Urgent</button></div>
+<span class="ss-field__hint">Urgent · ERP Standard SLA: first response 30 min, resolution 4 working hours</span></div>
+<div style="grid-column:1 / -1;display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed var(--border-control);border-radius:var(--radius-md);font-size:13px;color:var(--ink-2)">
+<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 11V3M5 6l3-3 3 3M3 11v2h10v-2"/></svg>
+<span>Drop files or <button type="button" style="border:0;background:none;padding:0;color:var(--accent-ink);font:inherit;cursor:pointer;text-decoration:underline">browse</button> · PNG, JPG, PDF, XLSX up to 10 MB</span>
+<span class="ss-badge ss-badge--plain" style="margin-inline-start:auto">error-screenshot.png</span>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-top:1px solid var(--border-subtle);flex-wrap:wrap">
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)"><input type="checkbox" checked style="accent-color:#c9e35e">Send receipt to Mona via WhatsApp</label>
+<div style="display:flex;gap:8px"><button class="ss-btn ss-btn--ghost" type="button">Save as draft</button><button class="ss-btn ss-btn--secondary" type="button">Cancel</button><button class="ss-btn ss-btn--primary" type="button">Create ticket</button></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+/* Start Support design tokens v2 — StartERP "forest" brand.
+   Source of truth: tokens.json (Start Support design system). Do not edit values here by hand.
+   Dark is the default theme; set data-theme="light" on a container for the light theme. */
+:root, [data-theme="dark"] {
+  --bg-000: #070b08;
+  --bg-100: #0a100c;
+  --surface-100: #0e1510;
+  --surface-200: #121b15;
+  --surface-300: #16211a;
+  --border-subtle: #9aa59624;
+  --border-control: #5b6b5f;
+  --ink: #f1f5ee;
+  --ink-2: #9aa596;
+  --ink-3: #7d8b80;
+  --ink-soft: #c3ccbf;
+  --accent: #c9e35e;
+  --accent-2: #5dae5f;
+  --accent-ink: #d8ec80;
+  --accent-subtle: #c9e35e1a;
+  --on-accent: #07110a;
+  --focus: #c9e35e;
+  --success: #7ad483;
+  --success-subtle: #7ad4831f;
+  --warning: #e8b04b;
+  --warning-subtle: #e8b04b1f;
+  --risk: #fb8a3c;
+  --risk-subtle: #fb8a3c1f;
+  --danger: #f87171;
+  --danger-subtle: #f871711f;
+  --info: #60a5fa;
+  --info-subtle: #60a5fa1f;
+  --internal: #a78bfa;
+  --internal-subtle: #a78bfa1a;
+  --paused: #9aa596;
+  --shadow-elevated: 0 12px 32px rgba(0,0,0,0.55);
+  --shadow-cta: 0 12px 34px -14px rgba(201,227,94,0.7);
+}
+[data-theme="light"] {
+  --bg-000: #f1f5ee;
+  --bg-100: #e8ede4;
+  --surface-100: #ffffff;
+  --surface-200: #ffffff;
+  --surface-300: #e3eadf;
+  --border-subtle: #7d8b8033;
+  --border-control: #7d8b80;
+  --ink: #070b08;
+  --ink-2: #45524a;
+  --ink-3: #5b6b5f;
+  --ink-soft: #2f3a33;
+  --accent: #c9e35e;
+  --accent-2: #5dae5f;
+  --accent-ink: #3d7a3f;
+  --accent-subtle: #eef6d2;
+  --on-accent: #07110a;
+  --focus: #3d7a3f;
+  --success: #2e7d32;
+  --success-subtle: #e2f3e3;
+  --warning: #9a5b00;
+  --warning-subtle: #fbefd9;
+  --risk: #c2410c;
+  --risk-subtle: #fde8dc;
+  --danger: #c62828;
+  --danger-subtle: #fbe4e4;
+  --info: #1d4ed8;
+  --info-subtle: #e3ebfb;
+  --internal: #6d28d9;
+  --internal-subtle: #f1ebfd;
+  --paused: #5b6b5f;
+  --shadow-elevated: 0 12px 32px rgba(7,11,8,0.10);
+  --shadow-cta: 0 10px 24px -14px rgba(61,122,63,0.6);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 56px;
+  --header-height: 52px;
+  --row-height: 56px;
+  --control-height: 32px;
+  --font-display: "Space Grotesk", "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+  --font-sans: Inter, "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}

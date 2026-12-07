@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SLA Monitor</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+a{color:#c9e35e}a:hover{color:#f1f5ee}
+.st{display:flex;flex-direction:column;gap:6px;text-align:start;padding:14px 16px;border-radius:var(--radius-lg);border:1px solid var(--border-subtle);background:var(--surface-100);color:var(--ink);cursor:pointer;font-family:var(--font-sans)}
+.st:hover{background:var(--surface-300)}
+.st.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:980px;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="sla" hint-size="232px,908px"></dc-import>
+<main style="flex:999 1 560px;min-width:0;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><div class="ss-eyebrow">Operations</div><h1 style="margin:6px 0 0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em">SLA Monitor</h1>
+<p style="margin:4px 0 0;font-size:13px;color:var(--ink-2)">Remaining time counts working minutes only: Sun–Thu 09:00–18:00 Cairo, excluding holidays and approved pauses.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Project: All</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Team: All</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Priority: All</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Policy: All</button></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px" role="group" aria-label="Filter by SLA health">
+<sc-for list="{{states}}" as="s" hint-placeholder-count="6">
+<button type="button" class="{{s.cls}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}">
+<span class="{{s.badge}}">{{s.label}}</span>
+<span class="ss-num" style="font-size:28px;line-height:32px;font-weight:500;letter-spacing:-.02em">{{s.count}}</span>
+<span style="font-size:12px;color:var(--ink-3)">{{s.hint}}</span>
+</button>
+</sc-for>
+</div>
+
+<section class="ss-card" style="padding:0;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px;flex-wrap:wrap">
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:600">{{title}} <span class="ss-num" style="font-size:13px;color:var(--ink-3);font-weight:400">{{shown}}</span></h2>
+<span style="font-size:12px;color:var(--ink-3)">Sorted by remaining working time · refreshed from the SLA service 12s ago</span>
+</div>
+<div style="overflow-x:auto">
+<table class="ss-table" style="min-width:880px">
+<thead><tr><th>Ticket</th><th>Priority</th><th>Current owner</th><th>SLA deadline</th><th>Remaining working time</th><th>SLA health</th><th>Escalation</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<tr>
+<td><a href="Main.dc.html" class="ss-num" style="text-decoration:none">{{r.id}}</a><div style="color:var(--ink);margin-top:2px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.subject}}</div></td>
+<td><span style="display:inline-flex;gap:6px;align-items:center"><span class="{{r.prio}}"><i></i><i></i><i></i></span>{{r.prioLabel}}</span></td>
+<td>{{r.owner}}</td>
+<td class="ss-num">{{r.deadline}}</td>
+<td><span class="{{r.slaCls}}"><span class="ss-sla__ring" style="--p:{{r.p}}"></span>{{r.remaining}}</span></td>
+<td><span class="{{r.healthCls}}">{{r.health}}</span></td>
+<td style="color:var(--ink-2)">{{r.esc}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding:32px 16px;text-align:center;color:var(--ink-3);font-size:13px">No tickets in this state right now.</div></sc-if>
+</section>
+<div style="font-size:12px;color:var(--ink-3)">Sample data for design review. Countdowns are display-only; the backend SLA service is the source of truth (PRD §8.4).</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = (this.state && this.state.f) || 'all';
+    const H = { healthy:['ss-badge ss-badge--success','Healthy','ss-sla ss-sla--healthy'], warning:['ss-badge ss-badge--warning','Warning','ss-sla ss-sla--warning'], risk:['ss-badge ss-badge--risk','At risk','ss-sla ss-sla--risk'], breached:['ss-badge ss-badge--danger','Breached','ss-sla ss-sla--breached'], paused:['ss-badge ss-badge--paused','Paused','ss-sla ss-sla--paused'] };
+    const P = { urgent:['ss-prio ss-prio--urgent','Urgent'], high:['ss-prio ss-prio--high','High'], medium:['ss-prio ss-prio--medium','Medium'], low:['ss-prio ss-prio--low','Low'] };
+    const data = [
+      ['SUP-4819','POS offline mode not syncing sales back to branch','urgent','Omar Tarek','Sat 13:30','−01:12:44',100,'breached','Management notified'],
+      ['SUP-4790','VAT return report missing credit notes','high','Unassigned','Sat 14:20','−00:20:05',100,'breached','Assignment failed · needs review'],
+      ['SUP-4821','Unable to post Sales Invoice after v16 upgrade','urgent','Karim Mostafa','Sun 09:38','00:38:02',85,'risk','Team Leader notified'],
+      ['SUP-4825','Payroll run stuck at Salary Slip step','high','Heba Nabil (TL)','Sun 11:14','02:14:36',58,'warning','25% rule due in 18m'],
+      ['SUP-4806','Expense receipts not auto-categorised in Arabic','high','Youssef Adel','Sun 12:02','03:02:10',66,'warning','—'],
+      ['SUP-4817','Monthly closing report shows wrong opening balance','medium','Salma Ahmed','Sun 14:10','05:10:44',22,'healthy','—'],
+      ['SUP-4812','Approval step for purchase orders over EGP 50,000','medium','Heba Nabil','Mon 11:15','1d 02:15',30,'healthy','—'],
+      ['SUP-4809','Export customer list misses tax ID column','low','Karim Mostafa','—','Paused · pending customer',40,'paused','—']
+    ];
+    const all = data.map(([id,subject,pr,owner,deadline,remaining,p,h,esc]) => ({ id, subject, owner, deadline, remaining, p, esc, key:h,
+      prio:P[pr][0], prioLabel:P[pr][1], healthCls:H[h][0], health:H[h][1], slaCls:H[h][2] }));
+    const S = [
+      ['all','All active','ss-badge ss-badge--plain','62','Across your scope'],
+      ['healthy','Healthy','ss-badge ss-badge--success','38','Under 50% used'],
+      ['warning','Warning','ss-badge ss-badge--warning','9','50–75% used'],
+      ['risk','At risk','ss-badge ss-badge--risk','5','Over 75% used'],
+      ['breached','Breached','ss-badge ss-badge--danger','7','Past target'],
+      ['paused','Paused','ss-badge ss-badge--paused','3','Pending customer'],
+      ['esc','Escalation pending','ss-badge','4','Awaiting TL or manager action']
+    ];
+    const states = S.map(([k,label,badge,count,hint]) => ({ label, badge, count, hint, on: k === f, cls: k === f ? 'st on' : 'st', pick: () => this.setState({ f: k }) }));
+    const rows = f === 'all' ? all : f === 'esc' ? all.filter(r => r.esc !== '—') : all.filter(r => r.key === f);
+    const cur = S.find(s => s[0] === f);
+    return { states, rows, empty: rows.length === 0, title: f === 'all' ? 'All active tickets' : cur[1] + ' tickets', shown: rows.length + ' shown' };
+  }
+}
+</script>
+</body>
+</html>

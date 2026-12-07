@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SLA policy settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+.sn{display:block;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--ink-2);text-decoration:none}
+.sn:hover{background:var(--surface-300);color:var(--ink)}
+.sn.on{background:var(--accent-subtle);color:var(--ink);font-weight:600}
+.tin{width:72px;height:28px;padding:0 8px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100);color:var(--ink);font:500 13px var(--font-mono);text-align:end}
+.tog{appearance:none;margin:0;cursor:pointer;width:34px;height:20px;border-radius:999px;background:var(--accent);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:14px;height:14px;border-radius:50%;background:var(--on-accent)}
+.tog:not(:checked){background:var(--surface-300)}.tog:not(:checked)::after{inset-inline-end:auto;inset-inline-start:3px;background:var(--ink-3)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-subtle);font-size:13px}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:1100px;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="admin" hint-size="232px,1048px"></dc-import>
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-wrap:wrap;gap:24px;padding:24px;box-sizing:border-box;align-items:flex-start">
+<nav aria-label="Settings" style="flex:0 0 200px;display:flex;flex-direction:column;gap:2px">
+<div class="ss-eyebrow" style="padding:0 10px 8px">Settings</div>
+<a class="sn" href="#">General</a><a class="sn" href="#">Users &amp; teams</a><a class="sn on" href="#" aria-current="page">SLA policies</a><a class="sn" href="#">Working hours</a><a class="sn" href="#">Holiday calendars</a><a class="sn" href="#">Routing rules</a><a class="sn" href="#">Notification templates</a><a class="sn" href="#">Integrations</a><a class="sn" href="#">Security</a><a class="sn" href="#">Audit logs</a>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+<div><a href="#" style="font-size:12px;color:var(--ink-3);text-decoration:none">SLA policies /</a>
+<h1 style="margin:4px 0 0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em">ERP Standard SLA</h1></div>
+<div style="display:flex;gap:8px;align-items:center"><span class="ss-badge ss-badge--success">Active · 41 tickets</span><button class="ss-btn ss-btn--secondary" type="button">Discard</button><button class="ss-btn ss-btn--primary" type="button">Save as v4</button></div>
+</div>
+
+<div role="note" style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius-md);background:var(--info-subtle);border:1px solid var(--info);font-size:13px;line-height:19px">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--info)" stroke-width="1.6" style="flex:none;margin-top:2px" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.2"/></svg>
+<span>Changes apply to tickets that start a new SLA from now on. The 41 running tickets keep the v3 snapshot they started with (PRD §8.2).</span>
+</div>
+
+<section class="ss-card" style="padding:20px">
+<h2 style="margin:0 0 14px;font-size:16px;font-weight:600">Scope and calendar</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<div class="ss-field"><label for="p-proj">Applies to projects</label><input id="p-proj" class="ss-input" value="StartERP rollouts (12)"></div>
+<div class="ss-field"><label for="p-ws">Working schedule</label><input id="p-ws" class="ss-input" value="Cairo · Sun–Thu 09:00–18:00"></div>
+<div class="ss-field"><label for="p-hol">Holiday calendar</label><input id="p-hol" class="ss-input" value="Egypt 2026–2027"></div>
+</div>
+</section>
+
+<section class="ss-card" style="padding:0;overflow:hidden">
+<div style="padding:20px 20px 4px"><h2 style="margin:0;font-size:16px;font-weight:600">Targets by priority</h2><p style="margin:4px 0 0;font-size:12px;color:var(--ink-3)">Working time only. Warning and at-risk thresholds are % of the target used.</p></div>
+<div style="overflow-x:auto">
+<table class="ss-table" style="min-width:720px">
+<thead><tr><th>Priority</th><th>First response</th><th>Resolution</th><th>Warning at</th><th>At risk at</th><th>TL routing window</th></tr></thead>
+<tbody>
+<tr><td class="ss-strong"><span style="display:inline-flex;gap:6px;align-items:center"><span class="ss-prio ss-prio--urgent"><i></i><i></i><i></i></span>Urgent</span></td><td><input class="tin" aria-label="Urgent first response minutes" value="30"> min</td><td><input class="tin" aria-label="Urgent resolution hours" value="4"> h</td><td><input class="tin" aria-label="Urgent warning percent" value="50"> %</td><td><input class="tin" aria-label="Urgent at risk percent" value="75"> %</td><td><input class="tin" aria-label="Urgent routing window minutes" value="60"> min</td></tr>
+<tr><td class="ss-strong"><span style="display:inline-flex;gap:6px;align-items:center"><span class="ss-prio ss-prio--high"><i></i><i></i><i></i></span>High</span></td><td><input class="tin" aria-label="High first response minutes" value="60"> min</td><td><input class="tin" aria-label="High resolution hours" value="8"> h</td><td><input class="tin" aria-label="High warning percent" value="50"> %</td><td><input class="tin" aria-label="High at risk percent" value="75"> %</td><td><input class="tin" aria-label="High routing window minutes" value="120"> min</td></tr>
+<tr><td class="ss-strong"><span style="display:inline-flex;gap:6px;align-items:center"><span class="ss-prio ss-prio--medium"><i></i><i></i><i></i></span>Medium</span></td><td><input class="tin" aria-label="Medium first response hours" value="4"> h</td><td><input class="tin" aria-label="Medium resolution days" value="2"> d</td><td><input class="tin" aria-label="Medium warning percent" value="60"> %</td><td><input class="tin" aria-label="Medium at risk percent" value="85"> %</td><td><input class="tin" aria-label="Medium routing window hours" value="4"> h</td></tr>
+<tr><td class="ss-strong"><span style="display:inline-flex;gap:6px;align-items:center"><span class="ss-prio ss-prio--low"><i></i><i></i><i></i></span>Low</span></td><td><input class="tin" aria-label="Low first response hours" value="8"> h</td><td><input class="tin" aria-label="Low resolution days" value="5"> d</td><td><input class="tin" aria-label="Low warning percent" value="60"> %</td><td><input class="tin" aria-label="Low at risk percent" value="85"> %</td><td><input class="tin" aria-label="Low routing window hours" value="8"> h</td></tr>
+</tbody></table></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<section class="ss-card" style="flex:1 1 360px;padding:20px">
+<h2 style="margin:0 0 4px;font-size:16px;font-weight:600">Escalation and auto-assignment</h2>
+<p style="margin:0 0 8px;font-size:12px;color:var(--ink-3)">The 25% rule (PRD §9): T<sub>trigger</sub> = <input class="tin" aria-label="Trigger percent of routing window" value="25" style="width:52px"> % of the TL routing window, in working minutes.</p>
+<label class="row"><input type="checkbox" class="tog" checked><span style="flex:1">Notify team leader and customer service</span></label>
+<label class="row"><input type="checkbox" class="tog" checked><span style="flex:1">Notify management for Urgent and High</span></label>
+<label class="row"><input type="checkbox" class="tog" checked><span style="flex:1">Auto-assign to lowest weighted workload</span><span class="ss-badge ss-badge--plain">Max load 8.0</span></label>
+<label class="row" style="border-bottom:0"><input type="checkbox" class="tog"><span style="flex:1">Fall back to round robin</span></label>
+<p style="margin:8px 0 0;font-size:12px;color:var(--ink-3)">No eligible member: ticket stays unassigned, marked Needs review, manager notified.</p>
+</section>
+<section class="ss-card" style="flex:1 1 300px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:16px;font-weight:600">Pause the clock when</h2>
+<label class="row"><input type="checkbox" class="tog" checked><span style="flex:1">Pending customer reply</span></label>
+<label class="row"><input type="checkbox" class="tog"><span style="flex:1">Pending internal (another team)</span></label>
+<label class="row" style="border-bottom:0"><input type="checkbox" class="tog" checked><span style="flex:1">Approved pause by a manager</span></label>
+<h2 style="margin:16px 0 8px;font-size:16px;font-weight:600">Customer updates</h2>
+<label class="row"><input type="checkbox" class="tog" checked><span style="flex:1">Mid-stage update at 50% of resolution</span></label>
+<label class="row" style="border-bottom:0"><input type="checkbox" class="tog" checked><span style="flex:1">Resolution message with reopen link</span></label>
+</section>
+</div>
+<p style="margin:0;font-size:12px;color:var(--ink-3)">Example values for design review. Every change is written to the audit log.</p>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

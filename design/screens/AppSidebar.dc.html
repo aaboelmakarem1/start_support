@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<nav data-theme="dark" aria-label="Main" style="flex:1 1 232px;width:232px;max-width:100%;box-sizing:border-box;min-height:100%;padding:12px 12px 20px 16px;background:var(--bg-100);border-inline-end:1px solid var(--border-subtle);font-family:var(--font-sans);display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div class="ss-eyebrow" style="padding:4px 10px 6px">{{g.label}}</div>
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+<a class="{{it.cls}}" href="{{it.href}}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"/></svg>{{it.label}}<span class="ss-nav__count" style="color:{{it.countColor}}">{{it.count}}</span></a>
+</sc-for>
+</div>
+</sc-for>
+<div style="margin-top:auto;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border-subtle);font-size:12px;color:var(--ink-3)">Items shown depend on your role. Administration is hidden for agents.</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["all","inbox","dashboard","sla","kb"],"default":"all"},"$preview":{"width":232,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'all';
+    const I = {
+      home:'M2 7l6-5 6 5v7H2z', inbox:'M2 9h3l1 2h4l1-2h3M2 9l2-6h8l2 6v4H2z', list:'M5 4h9M5 8h9M5 12h9M2 4h.5M2 8h.5M2 12h.5',
+      user:'M8 9a3 3 0 100-6 3 3 0 000 6zM3 14c1-3 9-3 10 0', alert:'M8 2l6 11H2zM8 7v2.5', clock:'M8 14A6 6 0 108 2a6 6 0 000 12zM8 5v3l2 1',
+      check:'M3 8.5l3 3 7-7', folder:'M2 4h4l1.5 1.5H14V13H2z', users:'M6 8a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM1.5 14c.8-3 8.2-3 9 0M11 3a2.5 2.5 0 010 5M12.5 10.5c1 .5 1.7 1.8 2 3.5',
+      task:'M3 3h10v10H3zM5.5 8l2 2 3-4', gauge:'M2 11a6 6 0 0112 0M8 11l3-4', book:'M3 2.5h7a2 2 0 012 2V14H5a2 2 0 01-2-2zM3 12a2 2 0 012-2h7',
+      chart:'M2 14h12M4 12V8M8 12V4M12 12V6', cog:'M8 10a2 2 0 100-4 2 2 0 000 4zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4'
+    };
+    const it = (key, label, href, d, count, danger) => ({ label, href, d, count: count ?? '', countColor: danger ? 'var(--danger)' : 'var(--ink-3)', cls: key === a ? 'ss-nav is-active' : 'ss-nav' });
+    return { groups: [
+      { label: 'Workspace', items: [
+        it('dashboard','Overview','Dashboard.dc.html',I.home),
+        it('inbox','My Inbox','Inbox.dc.html',I.inbox,'12'),
+        it('all','All Tickets','Inbox.dc.html',I.list,'248'),
+        it('me','Assigned to Me','Inbox.dc.html',I.user,'5'),
+        it('un','Unassigned','Inbox.dc.html',I.inbox,'9'),
+        it('esc','Escalated','Inbox.dc.html',I.alert,'3',true),
+        it('pend','Pending','Inbox.dc.html',I.clock,'21'),
+        it('res','Resolved','Inbox.dc.html',I.check) ]},
+      { label: 'Operations', items: [
+        it('proj','Projects','#',I.folder), it('cust','Customers','#',I.users), it('tasks','Tasks','#',I.task,'14'),
+        it('sla','SLA Monitor','SlaMonitor.dc.html',I.gauge,'7',true), it('wl','Team Workload','#',I.chart) ]},
+      { label: 'Knowledge', items: [ it('kb','Knowledge Base','#',I.book), it('drafts','Draft Articles','#',I.book,'4') ]},
+      { label: 'Analytics', items: [ it('perf','Performance','Dashboard.dc.html',I.chart), it('slar','SLA Reports','#',I.chart) ]},
+      { label: 'Administration', items: [ it('admin','Settings','#',I.cog) ]}
+    ]};
+  }
+}
+</script>
+</body>
+</html>

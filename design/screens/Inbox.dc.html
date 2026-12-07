@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticket Inbox</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+a{color:#c9e35e}a:hover{color:#f1f5ee}
+.chk{width:16px;height:16px;accent-color:#c9e35e;margin:2px 0 0}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:1020px;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="inbox" hint-size="232px,908px"></dc-import>
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-wrap:wrap">
+
+<section style="flex:999 1 520px;min-width:0;border-inline-end:1px solid var(--border-subtle);display:flex;flex-direction:column">
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--border-subtle)">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em">My Inbox</h1>
+<span class="ss-num" style="font-size:13px;color:var(--ink-3)">12 open · 3 unread</span>
+<div style="flex:1"></div>
+<button class="ss-btn ss-btn--primary" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New ticket</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<div class="ss-tabs" aria-label="Saved views"><button class="ss-tab is-active" type="button">Open</button><button class="ss-tab" type="button">Breaching today</button><button class="ss-tab" type="button">Waiting on me</button><button class="ss-tab" type="button">Nile Retail</button></div>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">+ Save view</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<label style="flex:1 1 220px;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--ink-3)" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input aria-label="Search this inbox" placeholder="Search subject, ID, customer" style="flex:1;border:0;background:transparent;color:var(--ink);font:400 13px var(--font-sans);outline:none"></label>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Status: Open</button>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Team: ERP Functional</button>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Priority</button>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Channel</button>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">Sort: SLA due ↑</button>
+</div>
+</div>
+
+<div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--surface-200);border-bottom:1px solid var(--border-subtle);font-size:13px;flex-wrap:wrap">
+<input type="checkbox" class="chk" checked aria-label="Select all on this page">
+<span><b class="ss-num">2</b> selected</span>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Assign…</button>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Set priority</button>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Change status</button>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">Clear</button>
+</div>
+
+<div role="list" style="flex:1">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div role="listitem" class="{{r.cls}}" style="grid-template-columns:16px 18px 1fr auto;align-items:start">
+<input type="checkbox" class="chk" checked="{{r.checked}}" aria-label="Select {{r.id}}">
+<span class="{{r.prio}}" style="margin-top:3px" title="{{r.prioLabel}}"><i></i><i></i><i></i></span>
+<div style="min-width:0">
+<div class="ss-row__top"><span class="ss-row__id">{{r.id}}</span><span>· {{r.channel}}</span><span>· {{r.ago}}</span></div>
+<button type="button" class="ss-row__subj" onClick="{{r.pick}}" style="display:block;width:100%;text-align:start;border:0;background:none;padding:0;cursor:pointer;font-family:inherit">{{r.subject}}</button>
+<div class="ss-row__meta">{{r.customer}} · {{r.project}}</div>
+</div>
+<div class="ss-row__side">
+<span class="{{r.slaCls}}"><span class="ss-sla__ring" style="--p:{{r.p}}"></span>{{r.sla}}</span>
+<span style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-3)"><span class="{{r.statusCls}}" style="height:20px">{{r.status}}</span><span class="ss-av">{{r.av}}</span></span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--border-subtle)"><span class="ss-num">1–9 of 12</span><span style="display:flex;gap:6px"><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button" disabled>Previous</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Next</button></span></div>
+</section>
+
+<aside aria-label="Ticket preview" style="flex:1 1 340px;max-width:100%;background:var(--bg-100);padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="ss-num" style="font-size:12px;color:var(--ink-3)">{{sel.id}}</span><a href="Main.dc.html" class="ss-btn ss-btn--secondary ss-btn--sm" style="text-decoration:none">Open ticket →</a></div>
+<h2 style="margin:0;font-size:16px;line-height:24px;font-weight:600">{{sel.subject}}</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="{{sel.statusCls}}">{{sel.status}}</span><span class="ss-badge ss-badge--plain">{{sel.prioLabel}}</span><span class="{{sel.slaCls}}"><span class="ss-sla__ring" style="--p:{{sel.p}}"></span>{{sel.sla}}</span></div>
+<div class="ss-card" style="padding:14px">
+<div class="ss-eyebrow">Latest message · {{sel.ago}}</div>
+<p style="margin:8px 0 0;font-size:14px;line-height:21px;color:var(--ink)">{{sel.last}}</p>
+</div>
+<dl style="display:grid;grid-template-columns:96px 1fr;gap:8px 10px;margin:0;font-size:13px">
+<dt style="color:var(--ink-3)">Customer</dt><dd style="margin:0">{{sel.customer}}</dd>
+<dt style="color:var(--ink-3)">Project</dt><dd style="margin:0">{{sel.project}}</dd>
+<dt style="color:var(--ink-3)">Channel</dt><dd style="margin:0">{{sel.channel}}</dd>
+<dt style="color:var(--ink-3)">Assignee</dt><dd style="margin:0">{{sel.assignee}}</dd>
+</dl>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="ss-eyebrow">Quick actions</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Assign to me</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Change priority</button><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button">Add internal note</button></div>
+</div>
+<label class="ss-field"><span style="font:500 12px/16px var(--font-sans);color:var(--ink-2)">Quick reply</span><textarea rows="3" placeholder="Reply to the customer…" style="resize:none;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100);color:var(--ink);font:400 13px/19px var(--font-sans)"></textarea></label>
+<button class="ss-btn ss-btn--primary" type="button" style="align-self:flex-end">Send reply</button>
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { healthy:'ss-sla ss-sla--healthy', warning:'ss-sla ss-sla--warning', risk:'ss-sla ss-sla--risk', breached:'ss-sla ss-sla--breached', paused:'ss-sla ss-sla--paused' };
+    const P = { urgent:['ss-prio ss-prio--urgent','Urgent'], high:['ss-prio ss-prio--high','High'], medium:['ss-prio ss-prio--medium','Medium'], low:['ss-prio ss-prio--low','Low'] };
+    const ST = { 'In progress':'ss-badge ss-badge--accent', 'Open':'ss-badge', 'Pending customer':'ss-badge ss-badge--info', 'New':'ss-badge ss-badge--accent' };
+    const data = [
+      ['SUP-4821','urgent','WhatsApp','2h','Unable to post Sales Invoice after v16 upgrade','Nile Retail Group','StartERP rollout','risk',85,'00:38:02','In progress','KM','Karim Mostafa','Any update? Closing time is at 4.',true,true],
+      ['SUP-4825','high','Email','14m','Payroll run stuck at “Salary Slip” step for March','Delta Foods','StartERP HR','warning',58,'02:14:36','New','—','Unassigned','Our payroll run has been processing for 40 minutes and the salary slips are still not generated.',true,true],
+      ['SUP-4819','urgent','Widget','3h','POS offline mode not syncing sales back to branch','Sahel Logistics','Dinzo POS','breached',100,'−01:12:44','In progress','OT','Omar Tarek','We still see 112 unsynced invoices on terminal 4.',false,false],
+      ['SUP-4817','medium','Widget','5h','Monthly closing report shows wrong opening balance','Delta Foods','Zoho Books','healthy',22,'05:10:44','Pending customer','SA','Salma Ahmed','Sent the corrected trial balance. Please confirm the figures.',false,false],
+      ['SUP-4812','medium','Email','1d','Add approval step to purchase orders over EGP 50,000','Orbit Academy','NTG Spark','healthy',30,'1d 02:15','Open','HN','Heba Nabil','We need a second approver for POs above 50k.',false,false],
+      ['SUP-4809','low','Portal','1d','Export customer list to Excel misses tax ID column','Nile Retail Group','StartERP rollout','paused',40,'Paused','Pending customer','KM','Karim Mostafa','Which branch list are you exporting from?',false,false],
+      ['SUP-4806','high','WhatsApp','1d','Expense receipts not auto-categorised in Arabic','Sahel Logistics','Dinzo','warning',66,'03:02:10','In progress','YA','Youssef Adel','The AI category is blank for receipts written in Arabic.',false,false],
+      ['SUP-4801','low','Email','2d','Question: how to add a new warehouse','Orbit Academy','StartERP','healthy',12,'2d 04:30','Open','SA','Salma Ahmed','How do we add the new Giza warehouse?',false,false],
+      ['SUP-4797','medium','Phone','2d','Customer statement PDF shows wrong currency symbol','Delta Foods','StartERP HR','healthy',35,'1d 06:20','Open','OT','Omar Tarek','The statement shows $ instead of EGP.',false,false]
+    ];
+    const selId = (this.state && this.state.sel) || 'SUP-4821';
+    const rows = data.map(d => {
+      const [id,pr,channel,ago,subject,customer,project,sla,p,slaV,status,av,assignee,last,checked,unread] = d;
+      const selected = id === selId;
+      return { id, channel, ago, subject, customer, project, p, sla: slaV, status, av, assignee, last, checked,
+        prio: P[pr][0], prioLabel: P[pr][1], slaCls: S[sla], statusCls: ST[status],
+        cls: 'ss-row' + (selected ? ' is-selected' : '') + (unread ? ' is-unread' : ''),
+        pick: () => this.setState({ sel: id }) };
+    });
+    return { rows, sel: rows.find(r => r.id === selId) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assign ticket</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+.mem{display:grid;grid-template-columns:20px 28px 1fr 150px 96px;gap:12px;align-items:center;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:transparent;color:var(--ink);font-family:var(--font-sans);cursor:pointer}
+.mem:hover{background:var(--surface-300)}
+.mem.on{border-color:var(--accent);background:var(--accent-subtle)}
+.mem[disabled]{opacity:.5;cursor:not-allowed}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-control);display:grid;place-items:center}
+.mem.on .radio{border-color:var(--accent)}.mem.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:860px;position:relative;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="all" hint-size="232px,888px"></dc-import>
+<div style="flex:999 1 560px;padding:24px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
+<div style="height:28px;width:420px;border-radius:6px;background:var(--surface-300)"></div><div style="height:220px;border-radius:16px;background:var(--surface-100)"></div><div style="height:160px;border-radius:16px;background:var(--surface-100)"></div>
+</div>
+</div>
+
+<div style="position:absolute;inset:0;background:rgba(3,6,4,.72);display:flex;justify-content:center;align-items:flex-start;padding:56px 16px">
+<div role="dialog" aria-modal="true" aria-labelledby="as-title" style="width:100%;max-width:760px;background:var(--surface-200);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);box-shadow:var(--shadow-elevated)">
+<div style="padding:20px 24px 0;display:flex;justify-content:space-between;gap:12px">
+<div><h1 id="as-title" style="margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em">Assign SUP-4825</h1>
+<p style="margin:4px 0 0;font-size:13px;color:var(--ink-2)">Payroll run stuck at Salary Slip step · Delta Foods · <span class="ss-sla ss-sla--warning" style="font-size:12px"><span class="ss-sla__ring" style="--p:58"></span>02:14:36 left</span></p></div>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Close" style="width:32px;padding:0;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</div>
+
+<div style="padding:18px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="ss-field"><label for="as-team">Execution team</label><select id="as-team" class="ss-input"><option>StartERP HR &amp; Payroll</option></select></div>
+<div class="ss-field"><label for="as-tl">Team leader</label><select id="as-tl" class="ss-input"><option>Heba Nabil</option></select></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+<span class="ss-eyebrow">Eligible members · project and skill match</span>
+<span style="font-size:12px;color:var(--ink-3)">Workload = weighted open tasks, max 10 · lowest first</span>
+</div>
+<div role="radiogroup" aria-label="Assignee" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{members}}" as="m" hint-placeholder-count="5">
+<button type="button" role="radio" aria-checked="{{m.on}}" class="{{m.cls}}" onClick="{{m.pick}}" disabled="{{m.disabled}}">
+<span class="radio"></span>
+<span class="ss-av" style="width:28px;height:28px">{{m.av}}</span>
+<span style="min-width:0"><span style="display:block;font-weight:600;font-size:14px">{{m.name}}</span><span style="display:block;font-size:12px;color:var(--ink-2)">{{m.skills}}</span></span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="height:6px;border-radius:3px;background:var(--surface-300)"><span style="display:block;height:6px;border-radius:3px;width:{{m.w}};background:{{m.bar}}"></span></span><span class="ss-num" style="font-size:12px;color:var(--ink-2)">{{m.load}} / 10</span></span>
+<span class="{{m.availCls}}" style="justify-self:end">{{m.avail}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="ss-field"><label for="as-reason">Assignment reason</label><input id="as-reason" class="ss-input" value="Payroll specialist, lowest workload"></div>
+<div class="ss-field"><label for="as-due">Task deadline</label><input id="as-due" class="ss-input" value="Today 14:20"><span class="ss-field__hint">SLA due 15:14 minus 45 min safety buffer (PRD §10)</span></div>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-top:1px solid var(--border-subtle);flex-wrap:wrap">
+<span style="font-size:12px;color:var(--ink-3)">Auto-assignment would pick Salma Ahmed in 18 min (25% rule).</span>
+<div style="display:flex;gap:8px"><button class="ss-btn ss-btn--secondary" type="button">Cancel</button><button class="ss-btn ss-btn--primary" type="button">Assign to {{selName}}</button></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sel = (this.state && this.state.sel) || 'SA';
+    const data = [
+      ['SA','Salma Ahmed','Payroll · HR · Arabic',3.0,'Available'],
+      ['YA','Youssef Adel','Payroll · Accounting',4.5,'Available'],
+      ['OT','Omar Tarek','HR · Integrations',7.0,'Busy'],
+      ['KM','Karim Mostafa','Accounting · Tax',8.5,'At capacity'],
+      ['RN','Rana Nour','Payroll · HR',0,'On leave']
+    ];
+    const members = data.map(([av,name,skills,load,avail]) => {
+      const off = avail === 'On leave' || avail === 'At capacity';
+      return { av, name, skills, load: off && avail === 'On leave' ? '—' : load.toFixed(1), w: (load*10)+'%',
+        bar: load >= 8 ? 'var(--danger)' : load >= 6 ? 'var(--warning)' : 'var(--accent)',
+        avail, availCls: avail === 'Available' ? 'ss-badge ss-badge--success' : avail === 'Busy' ? 'ss-badge ss-badge--warning' : 'ss-badge ss-badge--paused',
+        disabled: off, on: av === sel, cls: av === sel ? 'mem on' : 'mem',
+        pick: () => { if (!off) this.setState({ sel: av }); } };
+    });
+    return { members, selName: data.find(d => d[0] === sel)[1].split(' ')[0] };
+  }
+}
+</script>
+</body>
+</html>

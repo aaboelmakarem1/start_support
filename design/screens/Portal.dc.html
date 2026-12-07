@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بوابة العملاء</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f1f5ee}
+a{color:#3d7a3f}a:hover{color:#07110a}
+.tk{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:16px 20px;border-bottom:1px solid var(--border-subtle)}
+</style>
+</helmet>
+<div data-theme="light" dir="rtl" style="min-height:920px;background:var(--bg-000);color:var(--ink);font-family:var(--font-arabic)">
+<header style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(24px,calc((100% - 1040px)/2));border-bottom:1px solid var(--border-subtle);background:var(--surface-100)">
+<a href="#" style="font-weight:600;font-size:16px;color:var(--ink);text-decoration:none">Start Support</a>
+<span style="font-size:13px;color:var(--ink-3)">نيل ريتيل جروب</span>
+<nav aria-label="بوابة العملاء" style="display:flex;gap:4px;margin-inline-start:16px;flex-wrap:wrap">
+<a href="#" class="ss-nav is-active" style="font-family:inherit">طلباتي</a>
+<a href="#" class="ss-nav" style="font-family:inherit">قاعدة المعرفة</a>
+</nav>
+<div style="flex:1"></div>
+<a href="#" style="font-size:13px;color:var(--ink-2);text-decoration:none" lang="en">English</a>
+<span class="ss-av" style="width:30px;height:30px;font-family:inherit">م س</span>
+</header>
+
+<main style="max-width:1040px;margin:0 auto;padding:40px 24px 48px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div>
+<span class="ss-pill" style="letter-spacing:0;font-family:inherit">مركز الدعم</span>
+<h1 style="margin:10px 0 0;font-size:34px;line-height:46px;font-weight:700">أهلًا منى، <span class="ss-grad-text">كيف نقدر نساعدك؟</span></h1>
+<p style="margin:6px 0 0;font-size:15px;line-height:24px;color:var(--ink-2)">فريق الدعم متاح من الأحد إلى الخميس، من 9 صباحًا حتى 6 مساءً بتوقيت القاهرة.</p>
+</div>
+<button class="ss-btn ss-btn--primary" type="button" style="height:40px;padding:0 18px;font-family:inherit;font-size:14px">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>طلب دعم جديد</button>
+</div>
+
+<label style="display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:var(--radius-lg);border:1px solid var(--border-control);background:var(--surface-100)">
+<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--ink-3)" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+<input aria-label="ابحث في قاعدة المعرفة" placeholder="اكتب مشكلتك، مثال: إصدار فاتورة مبيعات" style="flex:1;border:0;background:transparent;color:var(--ink);font:400 15px var(--font-arabic);outline:none">
+</label>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section class="ss-card" style="padding:0;flex:2 1 560px;min-width:0;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px">
+<h2 style="margin:0;font-size:17px;line-height:26px;font-weight:600">طلباتي</h2>
+<div class="ss-tabs"><button class="ss-tab is-active" type="button" style="font-family:inherit">المفتوحة · 3</button><button class="ss-tab" type="button" style="font-family:inherit">المغلقة</button></div>
+</div>
+
+<div class="tk" style="background:var(--warning-subtle)">
+<div><span class="ss-num" style="font-size:12px;color:var(--ink-3)" dir="ltr">SUP-4809</span>
+<div style="font-weight:600;font-size:15px;margin-top:2px">تصدير قائمة العملاء لا يتضمن الرقم الضريبي</div>
+<div style="font-size:13px;color:var(--ink-2);margin-top:4px">الفريق بانتظار ردّك: «من أي فرع تقومين بالتصدير؟»</div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><span class="ss-badge ss-badge--warning" style="font-family:inherit">بانتظار ردّك</span><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button" style="font-family:inherit">الرد الآن</button></div>
+</div>
+
+<div class="tk">
+<div><span class="ss-num" style="font-size:12px;color:var(--ink-3)" dir="ltr">SUP-4821</span>
+<div style="font-weight:600;font-size:15px;margin-top:2px">تعذّر ترحيل فاتورة المبيعات بعد التحديث</div>
+<div style="font-size:13px;color:var(--ink-2);margin-top:4px">آخر تحديث منذ 22 دقيقة · واتساب</div>
+<div style="display:flex;gap:4px;margin-top:10px" role="img" aria-label="المرحلة 3 من 4: جاري الحل">
+<span style="flex:1;height:4px;border-radius:2px;background:var(--accent-ink)"></span><span style="flex:1;height:4px;border-radius:2px;background:var(--accent-ink)"></span><span style="flex:1;height:4px;border-radius:2px;background:var(--accent-ink)"></span><span style="flex:1;height:4px;border-radius:2px;background:var(--border-subtle)"></span></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:4px"><span>استلام</span><span>مراجعة</span><span style="color:var(--ink);font-weight:600">جاري الحل</span><span>تم الحل</span></div>
+</div>
+<div><span class="ss-badge ss-badge--accent" style="font-family:inherit">جاري العمل عليه</span></div>
+</div>
+
+<div class="tk" style="border-bottom:0">
+<div><span class="ss-num" style="font-size:12px;color:var(--ink-3)" dir="ltr">SUP-4766</span>
+<div style="font-weight:600;font-size:15px;margin-top:2px">إضافة مستخدم جديد لفرع المعادي</div>
+<div style="font-size:13px;color:var(--ink-2);margin-top:4px">تم الحل أمس: «تمت إضافة المستخدم وإرسال دعوة الدخول»</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap"><span style="font-size:13px;color:var(--ink-2)">هل حلّ هذا مشكلتك؟</span>
+<button class="ss-btn ss-btn--secondary ss-btn--sm" type="button" style="font-family:inherit">نعم، شكرًا</button>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button" style="font-family:inherit">لا، أعد فتح الطلب</button></div>
+</div>
+<div><span class="ss-badge ss-badge--success" style="font-family:inherit">تم الحل</span></div>
+</div>
+</section>
+
+<aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section class="ss-card" style="padding:18px 20px">
+<h2 style="margin:0 0 12px;font-size:17px;line-height:26px;font-weight:600">مقالات قد تفيدك</h2>
+<a href="#" style="display:block;padding:10px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:14px">كيف أضبط قالب الضريبة لفرع جديد؟</a>
+<a href="#" style="display:block;padding:10px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:14px">إقفال الشهر المحاسبي خطوة بخطوة</a>
+<a href="#" style="display:block;padding:10px 0;text-decoration:none;font-size:14px">إضافة مستودع جديد وربطه بالفرع</a>
+</section>
+<section class="ss-card" style="padding:18px 20px">
+<h2 style="margin:0;font-size:17px;line-height:26px;font-weight:600">كيف كانت تجربتك مع الطلب SUP-4766؟</h2>
+<div style="display:flex;gap:8px;margin-top:14px" role="group" aria-label="تقييم من 1 إلى 5">
+<button class="ss-btn ss-btn--secondary" type="button" style="width:40px;justify-content:center" aria-label="1 من 5">1</button>
+<button class="ss-btn ss-btn--secondary" type="button" style="width:40px;justify-content:center" aria-label="2 من 5">2</button>
+<button class="ss-btn ss-btn--secondary" type="button" style="width:40px;justify-content:center" aria-label="3 من 5">3</button>
+<button class="ss-btn ss-btn--secondary" type="button" style="width:40px;justify-content:center" aria-label="4 من 5">4</button>
+<button class="ss-btn ss-btn--primary" type="button" style="width:40px;justify-content:center" aria-label="5 من 5" aria-pressed="true">5</button>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:6px"><span>غير راضٍ</span><span>راضٍ جدًا</span></div>
+</section>
+</aside>
+</div>
+<p style="margin:0;font-size:12px;color:var(--ink-3)">بيانات تجريبية لمراجعة التصميم. لا يظهر في هذه البوابة أي محتوى داخلي أو ملاحظات الفريق.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

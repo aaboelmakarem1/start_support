@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knowledge Base review</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+a{color:#d8ec80}a:hover{color:#f1f5ee}
+.q{display:block;padding:12px;border-radius:var(--radius-md);border:1px solid var(--border-subtle);text-decoration:none;color:var(--ink)}
+.q:hover{background:var(--surface-300)}
+.q.on{border-color:var(--accent);background:var(--accent-subtle)}
+.art p,.art li{font-size:14px;line-height:22px;color:var(--ink-soft)}
+.art h3{margin:18px 0 6px;font-size:15px}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:1000px;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<dc-import name="AppSidebar" active="kb" hint-size="232px,948px"></dc-import>
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em">Knowledge Base</h1>
+<div style="flex:1"></div>
+<label style="flex:0 1 320px;display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--border-control)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--ink-3)" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input aria-label="Search articles" placeholder="Search articles" style="flex:1;border:0;background:transparent;color:var(--ink);font:400 13px var(--font-sans);outline:none"></label>
+<button class="ss-btn ss-btn--secondary" type="button">New article</button>
+</div>
+<div class="ss-tabs" style="align-self:flex-start"><button class="ss-tab" type="button">Published · 182</button><button class="ss-tab" type="button">Drafts · 4</button><button class="ss-tab is-active" type="button">Review queue · 3</button><button class="ss-tab" type="button">Archived</button><button class="ss-tab" type="button">Categories</button></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;padding:20px 24px 24px;flex:1">
+<nav aria-label="Review queue" style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:8px">
+<a class="q on" href="#"><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ss-badge ss-badge--accent">From ticket</span><span class="ss-badge ss-badge--plain">StartERP · Users</span></span><span style="display:block;font-weight:600;font-size:14px;margin-top:8px">Adding a user to a new branch</span><span style="display:block;font-size:12px;color:var(--ink-3);margin-top:4px">Source SUP-4766 · drafted yesterday</span></a>
+<a class="q" href="#"><span style="display:flex;gap:6px"><span class="ss-badge ss-badge--accent">From ticket</span><span class="ss-badge ss-badge--plain">Zoho Books</span></span><span style="display:block;font-weight:600;font-size:14px;margin-top:8px">Fixing a wrong opening balance after closing</span><span style="display:block;font-size:12px;color:var(--ink-3);margin-top:4px">Source SUP-4817 · 2 days</span></a>
+<a class="q" href="#"><span style="display:flex;gap:6px"><span class="ss-badge ss-badge--plain">Manual</span><span class="ss-badge ss-badge--plain">Dinzo</span></span><span style="display:block;font-weight:600;font-size:14px;margin-top:8px">Categorising Arabic expense receipts</span><span style="display:block;font-size:12px;color:var(--ink-3);margin-top:4px">By Youssef Adel · 3 days</span></a>
+</nav>
+
+<article class="ss-card" style="flex:999 1 520px;min-width:0;padding:24px 28px" aria-labelledby="kb-title">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<span class="ss-badge ss-badge--warning">In review</span>
+<span class="ss-badge ss-badge--plain">Draft generated from resolved ticket. Check before publishing.</span>
+<span style="font-size:12px;color:var(--ink-3)">Rev 1 · reviewer Heba Nabil</span>
+</div>
+<div style="display:flex;gap:6px;margin-top:16px;align-items:center;font-size:12px;color:var(--ink-3)" aria-label="Lifecycle">
+<span style="color:var(--ink-2)">Draft</span>›<span style="color:var(--ink);font-weight:600">Review</span>›<span>Approved</span>›<span>Published</span>›<span>Archived</span>
+</div>
+<h2 id="kb-title" style="margin:12px 0 0;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.02em">Adding a user to a new branch</h2>
+<p style="margin:8px 0 0;font-size:14px;color:var(--ink-2)">Give a new staff member access to one branch only, with the right role, and send their sign-in invite.</p>
+<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><span class="ss-badge ss-badge--plain">StartERP</span><span class="ss-badge ss-badge--plain">Users &amp; permissions</span><span class="ss-badge ss-badge--plain">#branches</span><span class="ss-badge ss-badge--plain">#onboarding</span></div>
+
+<div class="art" style="margin-top:8px">
+<h3>User guide</h3>
+<ol style="margin:0;padding-inline-start:20px">
+<li>Open <b>Users</b> and choose <b>Add user</b>.</li>
+<li>Enter the work email and full name, then pick a role such as <i>Cashier</i> or <i>Branch Accountant</i>.</li>
+<li>Under <b>Permissions</b>, restrict the user to the branch they work in.</li>
+<li>Save. The user gets an email invite to set their password.</li>
+</ol>
+<p>If the invite doesn't arrive within 10 minutes, ask them to check spam, or resend it from the user's page.</p>
+</div>
+
+<section aria-label="Internal technical notes" style="margin-top:20px;padding:14px 16px;border-radius:var(--radius-md);background:var(--internal-subtle);border:1px dashed var(--internal)">
+<div style="display:flex;gap:8px;align-items:center"><span class="ss-badge ss-badge--internal">Internal technical notes</span><span style="font-size:12px;color:var(--ink-3)">Never published to customers</span></div>
+<p style="margin:8px 0 0;font-size:13px;line-height:20px;color:var(--ink-soft)">Branch restriction is a User Permission on <span class="ss-num">Branch</span> with “Apply to all document types”. On v16 tenants also check the default Company is set, or the invite link 500s.</p>
+</section>
+
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--border-subtle);flex-wrap:wrap">
+<a href="Main.dc.html" style="font-size:13px">View source ticket SUP-4766</a>
+<div style="display:flex;gap:8px"><button class="ss-btn ss-btn--ghost" type="button">Edit</button><button class="ss-btn ss-btn--secondary" type="button">Request changes</button><button class="ss-btn ss-btn--primary" type="button">Approve</button></div>
+</div>
+</article>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

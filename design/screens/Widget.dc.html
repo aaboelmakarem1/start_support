@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SaaS support widget</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+.ctx{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border-subtle)}
+.ctx dt{color:var(--ink-3)}.ctx dd{margin:0;color:var(--ink-soft)}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:900px;position:relative;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);overflow:hidden">
+
+<div aria-hidden="true" style="opacity:.45">
+<div style="height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--border-subtle);background:var(--bg-100)">
+<img src="/_blob/d1530e865b227e33e0609a0b834ccd51" alt="" width="22" height="22"><span style="font:700 15px var(--font-display)">Start<span style="color:var(--accent)">ERP</span></span><span style="font-size:13px;color:var(--ink-3);margin-inline-start:16px">Accounting › Sales Invoice › ACC-SINV-2026-01873</span>
+</div>
+<div style="padding:28px 32px;display:flex;flex-direction:column;gap:16px;max-width:900px">
+<div style="height:30px;width:340px;border-radius:6px;background:var(--surface-300)"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div><div style="height:56px;border-radius:10px;background:var(--surface-100)"></div></div>
+<div style="height:260px;border-radius:16px;background:var(--surface-100)"></div>
+<div style="padding:12px 16px;border-radius:10px;background:var(--danger-subtle);color:var(--danger);font-size:13px">Item Tax Template is mandatory</div>
+</div>
+</div>
+
+<div style="position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+<section role="dialog" aria-labelledby="w-title" style="width:380px;max-width:calc(100vw - 48px);background:var(--surface-200);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);box-shadow:var(--shadow-elevated);overflow:hidden">
+<div style="padding:16px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-subtle)">
+<img src="/_blob/d1530e865b227e33e0609a0b834ccd51" alt="" width="22" height="22">
+<div style="flex:1"><h1 id="w-title" style="margin:0;font-size:15px;line-height:20px;font-weight:700">Get help</h1><div style="font-size:12px;color:var(--ink-3)">Start Dynamics support · replies within 30 min</div></div>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Minimise" style="width:28px;height:28px;padding:0;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+</div>
+<div style="padding:12px 18px 0"><div class="ss-tabs"><button class="{{newCls}}" type="button" onClick="{{showNew}}">New request</button><button class="{{mineCls}}" type="button" onClick="{{showMine}}">My requests · 2</button></div></div>
+
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ true }}">
+<div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px">
+<div class="ss-field"><label for="w-subj">What went wrong?</label><input id="w-subj" class="ss-input" value="Can't submit this sales invoice"></div>
+<div class="ss-field"><label for="w-desc">Details</label><textarea id="w-desc" rows="3" style="resize:none;padding:8px 12px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-100);color:var(--ink);font:400 13px/19px var(--font-sans)">The error appears when I press Submit. Started after this morning's update.</textarea></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ss-badge ss-badge--plain">screenshot-1873.png</span><button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">+ Attach file</button></div>
+<details open style="border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:8px 12px">
+<summary style="font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer">Attached automatically, so you don't have to explain</summary>
+<dl style="margin:6px 0 0">
+<div class="ctx"><dt>Company</dt><dd>Nile Retail Group</dd></div>
+<div class="ctx"><dt>Signed in as</dt><dd>Mona Samir</dd></div>
+<div class="ctx"><dt>Screen</dt><dd class="ss-num">Sales Invoice · ACC-SINV-2026-01873</dd></div>
+<div class="ctx"><dt>Error shown</dt><dd>Item Tax Template is mandatory</dd></div>
+<div class="ctx" style="border-bottom:0"><dt>App · browser</dt><dd class="ss-num">StartERP 16.4.2 · Chrome 141</dd></div>
+</dl>
+</details>
+<button class="ss-btn ss-btn--primary" type="button" style="justify-content:center;height:38px">Send to support</button>
+<p style="margin:0;font-size:11px;line-height:16px;color:var(--ink-3)">Your company and user are verified by StartERP, not typed here.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isMine}}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px">
+<div style="padding:12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md)"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ss-num" style="font-size:12px;color:var(--ink-3)">SUP-4821</span><span class="ss-badge ss-badge--accent">In progress</span></div><div style="font-size:13px;font-weight:600;margin-top:4px">Unable to post Sales Invoice after v16 upgrade</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px">Support: “We're applying a fix now…” · 11:24</div></div>
+<div style="padding:12px;border:1px solid var(--warning);border-radius:var(--radius-md);background:var(--warning-subtle)"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ss-num" style="font-size:12px;color:var(--ink-3)">SUP-4809</span><span class="ss-badge ss-badge--warning">Needs your reply</span></div><div style="font-size:13px;font-weight:600;margin-top:4px">Export customer list misses tax ID</div><button class="ss-btn ss-btn--secondary ss-btn--sm" type="button" style="margin-top:8px">Reply</button></div>
+<a href="Portal.dc.html" style="font-size:12px;color:var(--accent-ink)">Open all requests in the support portal</a>
+</div>
+</sc-if>
+</section>
+<button type="button" aria-label="Close help" style="width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);box-shadow:var(--shadow-cta);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mine = this.state && this.state.tab === 'mine';
+    return { isNew: !mine, isMine: mine,
+      newCls: mine ? 'ss-tab' : 'ss-tab is-active', mineCls: mine ? 'ss-tab is-active' : 'ss-tab',
+      showNew: () => this.setState({ tab: 'new' }), showMine: () => this.setState({ tab: 'mine' }) };
+  }
+}
+</script>
+</body>
+</html>

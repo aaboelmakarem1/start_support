@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticket Workspace</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#070b08}
+a{color:#c9e35e}a:hover{color:#f1f5ee}
+.sec{padding:14px 16px;border-bottom:1px solid var(--border-subtle)}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:8px 10px;font-size:13px;margin-top:10px}
+.kv dt{color:var(--ink-3)}.kv dd{margin:0;color:var(--ink)}
+</style>
+</helmet>
+<div data-theme="dark" style="min-height:1080px;background:var(--bg-000);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column">
+<dc-import name="AppHeader" hint-size="100%,52px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;flex:1;min-height:0">
+<dc-import name="AppSidebar" active="all" hint-size="232px,908px"></dc-import>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-wrap:wrap;align-items:stretch">
+<!-- Centre: header, stepper, timeline, composer -->
+<section style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;border-inline-end:1px solid var(--border-subtle)">
+<div style="padding:16px 24px 14px;border-bottom:1px solid var(--border-subtle)">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);flex-wrap:wrap">
+<a href="Inbox.dc.html" style="color:var(--ink-3);text-decoration:none">All tickets</a><span>/</span>
+<span class="ss-num" style="color:var(--ink-2)">SUP-4821</span>
+<span class="ss-badge ss-badge--plain" style="height:20px">WhatsApp</span>
+<span>Opened 10:42 · 2h 23m ago</span>
+</div>
+<div style="display:flex;align-items:flex-start;gap:16px;margin-top:8px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em;flex:1 1 360px">Unable to post Sales Invoice after v16 upgrade</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="ss-btn ss-btn--secondary" type="button">Escalate</button>
+<button class="ss-btn ss-btn--secondary" type="button">Assign</button>
+<button class="ss-btn ss-btn--primary" type="button">Resolve</button>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="More actions" style="width:32px;padding:0;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="13" cy="8" r="1.3"/></svg></button>
+</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+<span class="ss-badge ss-badge--accent">In progress</span>
+<span class="ss-badge ss-badge--danger">Urgent</span>
+<span class="ss-badge ss-badge--risk">SLA at risk</span>
+<span class="ss-sla ss-sla--risk" style="margin-inline-start:4px"><span class="ss-sla__ring" style="--p:85"></span>00:38:02 to resolution target</span>
+</div>
+<div style="margin-top:16px;overflow-x:auto">
+<div class="ss-steps" style="min-width:760px">
+<span class="ss-step is-done"><span class="ss-step__dot"></span>Received</span><span class="ss-step__bar is-done"></span>
+<span class="ss-step is-done"><span class="ss-step__dot"></span>Triaged</span><span class="ss-step__bar is-done"></span>
+<span class="ss-step is-done"><span class="ss-step__dot"></span>Routed</span><span class="ss-step__bar is-done"></span>
+<span class="ss-step is-done"><span class="ss-step__dot"></span>Assigned</span><span class="ss-step__bar is-done"></span>
+<span class="ss-step is-current"><span class="ss-step__dot"></span>In progress</span><span class="ss-step__bar"></span>
+<span class="ss-step"><span class="ss-step__dot"></span>Review</span><span class="ss-step__bar"></span>
+<span class="ss-step"><span class="ss-step__dot"></span>Resolved</span><span class="ss-step__bar"></span>
+<span class="ss-step"><span class="ss-step__dot"></span>Closed</span>
+</div></div>
+</div>
+
+<div style="display:flex;gap:6px;padding:12px 24px 0;align-items:center;flex-wrap:wrap">
+<span class="ss-eyebrow" style="margin-inline-end:8px">Timeline</span>
+<div class="ss-tabs"><button class="ss-tab is-active" type="button">All</button><button class="ss-tab" type="button">Customer</button><button class="ss-tab" type="button">Internal</button><button class="ss-tab" type="button">Events</button></div>
+</div>
+
+<div style="flex:1;padding:16px 24px;display:flex;flex-direction:column;gap:16px">
+<div class="ss-msg"><span class="ss-av" style="width:28px;height:28px">MS</span><div><div class="ss-msg__head"><span class="ss-msg__who">Mona Samir</span>Customer · Nile Retail Group · via WhatsApp · 10:42</div><div class="ss-msg__body">Since this morning's upgrade we can't submit any sales invoice at the Maadi branch. The error says “Item Tax Template is mandatory”. Cashiers are queuing invoices on paper.</div><div style="display:flex;gap:8px;margin-top:8px"><span class="ss-badge ss-badge--plain">error-screenshot.png · 214 KB</span></div></div></div>
+<div class="ss-event"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1"/></svg><b>System</b> triaged as Accounting · Urgent · routed to ERP Functional team · 10:43</div>
+<div class="ss-event"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2l6 11H2z"/></svg><b>Escalation</b> 25% of routing window elapsed with no assignment, Team Leader notified · 10:58</div>
+<div class="ss-event"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M3 14c1-3 9-3 10 0"/></svg><b>Auto-assigned</b> to Karim Mostafa, lowest weighted workload (4.5) · 11:01</div>
+<div class="ss-msg ss-msg--internal"><span class="ss-av" style="width:28px;height:28px">KM</span><div><div class="ss-msg__head"><span class="ss-msg__who">Karim Mostafa</span><span class="ss-badge ss-badge--internal">Internal note</span>11:20</div><div class="ss-msg__body"><span class="ss-mention">@Dev Team</span> item tax templates weren't migrated for the Maadi branch in the v16 patch. Can someone run the fix on staging first? <span class="ss-mention">@Youssef Adel</span> FYI for the client call.</div></div></div>
+<div class="ss-msg ss-msg--agent"><span class="ss-av" style="width:28px;height:28px;background:var(--accent);color:var(--on-accent)">KM</span><div><div class="ss-msg__head"><span class="ss-msg__who">Karim Mostafa</span>Support · Public reply · WhatsApp · 11:24 <span style="color:var(--success)">✓✓ Read</span></div><div class="ss-msg__body">Thanks Mona. We've found the cause: a tax setting didn't carry over to the Maadi branch during the upgrade. We're applying a fix now and will update you within the hour.</div></div></div>
+<div class="ss-msg"><span class="ss-av" style="width:28px;height:28px">MS</span><div><div class="ss-msg__head"><span class="ss-msg__who">Mona Samir</span>Customer · via WhatsApp · 12:51</div><div class="ss-msg__body">Any update? Closing time is at 4.</div></div></div>
+</div>
+
+<div style="padding:12px 24px 20px;border-top:1px solid var(--border-subtle)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<div class="ss-tabs" role="tablist" aria-label="Reply mode">
+<button class="{{publicCls}}" type="button" onClick="{{setPublic}}">Public reply</button>
+<button class="{{internalCls}}" type="button" onClick="{{setInternal}}">Internal note</button>
+</div>
+<span style="font-size:12px;color:var(--ink-3)">{{modeHint}}</span>
+</div>
+<div style="margin-top:8px;border-radius:var(--radius-lg);border:1px solid {{composerBorder}};background:{{composerBg}};padding:12px 14px">
+<label for="reply" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
+<textarea id="reply" rows="3" placeholder="{{placeholder}}" style="width:100%;box-sizing:border-box;resize:none;border:0;background:transparent;color:var(--ink);font:400 14px/21px var(--font-sans);outline:none"></textarea>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<div style="display:flex;gap:4px">
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">Attach</button>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">Insert KB article</button>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button">Template</button>
+</div>
+<button class="ss-btn ss-btn--primary" type="button">{{sendLabel}} <span class="ss-kbd" style="border-color:rgba(7,17,10,.25);color:#07110a">⌘↵</span></button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Right info panel -->
+<aside style="flex:1 1 320px;max-width:100%;background:var(--bg-100)" aria-label="Ticket details">
+<div class="sec" style="display:flex;gap:6px">
+<div class="ss-tabs"><button class="{{detailsCls}}" type="button" onClick="{{showDetails}}">Details</button><button class="{{chatCls}}" type="button" onClick="{{showChat}}">Internal chat · 3</button></div>
+</div>
+<sc-if value="{{tabDetails}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<div class="ss-eyebrow">SLA</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="font-size:13px;color:var(--ink-2)">First response</span><span class="ss-badge ss-badge--success">Met · 4m</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font-size:13px;color:var(--ink-2)">Resolution</span><span class="ss-sla ss-sla--risk"><span class="ss-sla__ring" style="--p:85"></span>00:38:02</span></div>
+<div style="height:4px;border-radius:2px;background:var(--border-subtle);margin-top:10px"><div style="width:85%;height:4px;border-radius:2px;background:var(--risk)"></div></div>
+<div style="font-size:12px;color:var(--ink-3);margin-top:6px">Urgent · ERP Standard SLA · 4 working hours · due 15:42</div>
+</div>
+<div class="sec">
+<div class="ss-eyebrow">Customer</div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="ss-av" style="width:32px;height:32px">MS</span><div><div style="font-weight:600;font-size:14px">Mona Samir</div><div style="font-size:12px;color:var(--ink-2)">Finance Manager · Nile Retail Group</div></div></div>
+<dl class="kv"><dt>Email</dt><dd>mona.samir@example.com</dd><dt>Phone</dt><dd class="ss-num">+20 100 000 0000</dd><dt>Tenant</dt><dd class="ss-num">nile-retail</dd><dt>Open tickets</dt><dd>3 · <a href="Inbox.dc.html">view</a></dd></dl>
+</div>
+<div class="sec">
+<div class="ss-eyebrow">Ticket</div>
+<dl class="kv"><dt>Project</dt><dd>Nile Retail · StartERP rollout</dd><dt>Product</dt><dd>StartERP · Accounting</dd><dt>Category</dt><dd>Invoicing › Tax</dd><dt>Priority</dt><dd><span style="display:inline-flex;gap:6px;align-items:center"><span class="ss-prio ss-prio--urgent"><i></i><i></i><i></i></span>Urgent</span></dd><dt>Channel</dt><dd>WhatsApp</dd></dl>
+</div>
+<div class="sec">
+<div class="ss-eyebrow">Assignment</div>
+<dl class="kv"><dt>Team leader</dt><dd>Heba Nabil</dd><dt>Team</dt><dd>ERP Functional</dd><dt>Assignee</dt><dd style="display:flex;gap:6px;align-items:center"><span class="ss-av">KM</span>Karim Mostafa</dd><dt>Method</dt><dd>Auto · cycle 1</dd></dl>
+</div>
+<div class="sec">
+<div class="ss-eyebrow">Linked tasks · 2</div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span>Patch tax templates on staging</span><span class="ss-badge ss-badge--accent">In progress</span></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>Verify invoice posting, Maadi</span><span class="ss-badge">Open</span></div>
+</div>
+<div class="sec" style="border-bottom:0">
+<div class="ss-eyebrow">Suggested articles</div>
+<a href="#" style="display:block;margin-top:10px;font-size:13px;text-decoration:none">Item Tax Template is mandatory: fixing branch tax setup</a>
+<a href="#" style="display:block;margin-top:6px;font-size:13px;text-decoration:none">After upgrading: checklist for accounting settings</a>
+</div>
+</sc-if>
+<sc-if value="{{tabChat}}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+<div class="ss-badge ss-badge--internal" style="align-self:flex-start">Visible to Start Dynamics staff only</div>
+<div class="ss-msg ss-msg--internal"><span class="ss-av" style="width:28px;height:28px">HN</span><div><div class="ss-msg__head"><span class="ss-msg__who">Heba Nabil</span>11:02</div><div class="ss-msg__body" style="font-size:13px">Karim, this one is urgent for a key account. Ping me if you need a dev.</div></div></div>
+<div class="ss-msg ss-msg--internal"><span class="ss-av" style="width:28px;height:28px">YA</span><div><div class="ss-msg__head"><span class="ss-msg__who">Youssef Adel</span>Sales · 11:31</div><div class="ss-msg__body" style="font-size:13px">They're renewing next month. I'll call Mona after the fix lands.</div></div></div>
+<div class="ss-msg ss-msg--internal"><span class="ss-av" style="width:28px;height:28px">OT</span><div><div class="ss-msg__head"><span class="ss-msg__who">Omar Tarek</span>Dev · 12:10</div><div class="ss-msg__body" style="font-size:13px">Patch is on staging. <span class="ss-mention">@Karim Mostafa</span> can you verify before prod?</div></div></div>
+<input class="ss-input" aria-label="Message the internal team" placeholder="Message the team, @ to mention">
+</div>
+</sc-if>
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const internal = this.state && this.state.mode === 'internal';
+    const chat = this.state && this.state.tab === 'chat';
+    return {
+      publicCls: internal ? 'ss-tab' : 'ss-tab is-active',
+      internalCls: internal ? 'ss-tab is-internal is-active' : 'ss-tab is-internal',
+      setPublic: () => this.setState({ mode: 'public' }),
+      setInternal: () => this.setState({ mode: 'internal' }),
+      modeHint: internal ? 'Only Start Dynamics staff will see this' : 'Sent to Mona Samir via WhatsApp',
+      composerBorder: internal ? 'var(--internal)' : 'var(--border-control)',
+      composerBg: internal ? 'var(--internal-subtle)' : 'var(--surface-100)',
+      placeholder: internal ? 'Write an internal note. @ to mention a person or team' : 'Reply to Mona…',
+      sendLabel: internal ? 'Add note' : 'Send reply',
+      tabDetails: !chat, tabChat: chat,
+      detailsCls: chat ? 'ss-tab' : 'ss-tab is-active',
+      chatCls: chat ? 'ss-tab is-internal is-active' : 'ss-tab is-internal',
+      showDetails: () => this.setState({ tab: 'details' }),
+      showChat: () => this.setState({ tab: 'chat' })
+    };
+  }
+}
+</script>
+</body>
+</html>

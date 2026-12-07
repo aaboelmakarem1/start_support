@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Global header</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ss.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<header data-theme="dark" style="min-height:52px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 16px;background:var(--bg-100);border-bottom:1px solid var(--border-subtle);color:var(--ink);font-family:var(--font-sans)">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 16px/1 var(--font-display);letter-spacing:-.02em;width:200px"><img src="/_blob/d1530e865b227e33e0609a0b834ccd51" alt="" width="24" height="24" style="display:block">Start <span style="color:var(--accent)">Support</span></a>
+<button class="ss-btn ss-btn--ghost ss-btn--sm" type="button" style="color:var(--ink)">Support Ops <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+<button type="button" style="flex:1 1 280px;max-width:420px;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--border-subtle);background:var(--surface-100);color:var(--ink-3);font:400 13px/1 var(--font-sans);cursor:pointer">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+Search tickets, customers, articles…<span class="ss-kbd" style="margin-inline-start:auto">⌘K</span></button>
+<div style="flex:1"></div>
+<a href="SlaMonitor.dc.html" class="ss-badge ss-badge--success" style="text-decoration:none" title="SLA health">SLA 94.2%</a>
+<a href="Inbox.dc.html" class="ss-badge ss-badge--danger" style="text-decoration:none">3 escalated</a>
+<span class="ss-badge ss-badge--plain" title="Channel connectivity" style="gap:8px"><span style="width:6px;height:6px;border-radius:50%;background:var(--success)"></span>Email <span style="width:6px;height:6px;border-radius:50%;background:var(--success)"></span>WhatsApp <span style="width:6px;height:6px;border-radius:50%;background:var(--warning)"></span>Voice</span>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Notifications, 5 unread" style="width:32px;padding:0;justify-content:center;position:relative"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11V7a4 4 0 018 0v4l1 1H3z"/><path d="M6.5 14h3"/></svg><span style="position:absolute;top:5px;inset-inline-end:6px;width:7px;height:7px;border-radius:50%;background:var(--accent)"></span></button>
+<button class="ss-btn ss-btn--ghost" type="button" aria-label="Theme: dark" style="width:32px;padding:0;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 016.5 3a5.5 5.5 0 106.5 6.5z"/></svg></button>
+<button type="button" aria-label="Profile: Karim Mostafa" class="ss-av" style="width:28px;height:28px;border:0;cursor:pointer;background:var(--accent);color:var(--on-accent)">KM</button>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":52}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
