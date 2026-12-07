@@ -11,8 +11,11 @@ import frappe
 
 DEFAULT_TEMPLATE = "Default"
 
-# Shown to agents only. Permlevel-1 fields (technical resolution, root cause) are
-# deliberately absent.
+# Shown to agents only. Helpdesk hides every row the session user cannot read
+# (helpdesk/ticket_fields.py: unreadable_fields), so the permlevel-1 Technical
+# Resolution row reaches only Team Leader, Technical, Support Manager and Management
+# (read-only). Resolution Details and Technical Resolution let agents resolve from the
+# agent screen (Spec 1.3 T7; decision 2026-12-07, item 2). Root cause stays off.
 AGENT_TEMPLATE_FIELDS = (
 	"ss_tenant_id",
 	"ss_needs_tenant_review",
@@ -25,6 +28,8 @@ AGENT_TEMPLATE_FIELDS = (
 	"ss_lead_user",
 	"ss_source_channel",
 	"ss_stepper_stage",
+	"resolution_details",
+	"ss_technical_resolution",
 )
 
 

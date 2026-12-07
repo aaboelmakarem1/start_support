@@ -253,6 +253,8 @@ override_whitelisted_methods = {
 	"frappe.desk.form.assign_to.add_multiple": f"{_CUSTOMER_API}.assign_to_add_multiple",
 	# Chained after Helpdesk's own override: hides ss_ quick filters on the portal.
 	"frappe.desk.form.load.getdoctype": f"{_CUSTOMER_API}.getdoctype",
+	# ss_project picker for agents without Project read (1.3 acceptance, item 8)
+	"frappe.desk.search.search_link": "start_support.permissions.project_link.search_link",
 }
 #
 # each overriding function accepts a `data` argument;

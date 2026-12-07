@@ -49,11 +49,14 @@ FINISHED = (RESOLVED, CLOSED, CANCELLED)  # category Resolved
 # Created by after_migrate when missing; never renamed or deleted. Pending Internal keeps
 # the SLA running (category Open, decision T7).
 NEW_STATUSES = (
-	{"label_agent": TRIAGED, "category": "Open", "label_customer": "Open", "color": "Orange", "order": 5},
-	{"label_agent": IN_PROGRESS, "category": "Open", "label_customer": "In Progress", "color": "Amber", "order": 6},
-	{"label_agent": PENDING_INTERNAL, "category": "Open", "label_customer": "In Progress", "color": "Violet", "order": 7},
-	{"label_agent": CANCELLED, "category": "Resolved", "label_customer": "Cancelled", "color": "Gray", "order": 8},
+	{"label_agent": TRIAGED, "category": "Open", "label_customer": "Open", "color": "Orange"},
+	{"label_agent": IN_PROGRESS, "category": "Open", "label_customer": "In Progress", "color": "Amber"},
+	{"label_agent": PENDING_INTERNAL, "category": "Open", "label_customer": "In Progress", "color": "Violet"},
+	{"label_agent": CANCELLED, "category": "Resolved", "label_customer": "Cancelled", "color": "Gray"},
 )  # fmt: skip
+# Dropdown order (decision 2026-12-07, item 6). Set once by patch v1_3.set_status_order
+# and for statuses created later; an admin may change it afterwards.
+STATUS_ORDER = (OPEN, TRIAGED, IN_PROGRESS, REPLIED, PENDING_INTERNAL, RESOLVED, CLOSED, CANCELLED)
 
 TECHNICAL_RESOLUTION_TYPES = ("Bug", "Incident")  # decision T3
 
@@ -110,6 +113,9 @@ RULES = (
 	Rule("T4", (TRIAGED, IN_PROGRESS, REPLIED), PENDING_INTERNAL, INTERNAL, reason=INTERNAL),
 	Rule("T5", (REPLIED, PENDING_INTERNAL), IN_PROGRESS, INTERNAL),
 	Rule("T6", (REPLIED,), OPEN, system=True),
+	# T6b (decision 2026-12-07, item 3): Helpdesk returns any replied-to ticket to the
+	# reopen status; a customer reply on an active ticket is a normal transition.
+	Rule("T6b", (TRIAGED, IN_PROGRESS, PENDING_INTERNAL), OPEN, system=True),
 	Rule("T7", ACTIVE, RESOLVED, INTERNAL, resolution=INTERNAL),
 	Rule("T8", (RESOLVED,), CLOSED, INTERNAL | {CUST}, system=True),
 	Rule("T9", ACTIVE, CLOSED, frozenset({AM, CUST}), system=True, resolution=frozenset({AM})),
@@ -658,10 +664,23 @@ def ensure_statuses():
 			{
 				"doctype": "HD Ticket Status",
 				**status,
+				"order": STATUS_ORDER.index(status["label_agent"]) + 1,
 				"different_view": 1 if status["label_customer"] != status["label_agent"] else 0,
 				"enabled": 1,
 			}
 		).insert(ignore_permissions=True)
+
+
+def set_status_order():
+	"""Open, Triaged, In Progress, Replied, Pending Internal, Resolved, Closed, Cancelled.
+	Through the document, so Helpdesk's own rules (only order/color on Closed) apply."""
+	for index, name in enumerate(STATUS_ORDER, start=1):
+		if not frappe.db.exists("HD Ticket Status", name):
+			continue
+		doc = frappe.get_doc("HD Ticket Status", name)
+		if doc.order != index:
+			doc.order = index
+			doc.save(ignore_permissions=True)
 
 
 def backfill_created_events() -> dict:

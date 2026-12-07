@@ -36,6 +36,13 @@ SERVER_OWNED_FIELDS = (
 
 # Roles that may resolve a "Needs tenant review" ticket by hand: the Support Manager,
 # which is Helpdesk's Agent Manager role (Spec 1.2 §6.1, decision P1).
+# Written outside the ticket's own save (ToDo hooks, Spec 1.3 W3) with update_modified
+# off, so a copy loaded before an assignment still passes Frappe's timestamp check and
+# carries the old values. For these, the stored value is kept instead of refusing the
+# save (1.3 finding F2, reproduced by tests.test_lifecycle.TestStaleSave). A client still
+# cannot set them: whatever it sends is replaced by the stored value.
+SERVER_DERIVED_FIELDS = ("ss_stepper_stage", "ss_assigned_at")
+
 TENANT_MANAGER_ROLES = ("Agent Manager",)
 
 TENANT_EVENT_FLAG = "ss_tenant_event"
@@ -72,6 +79,10 @@ def reject_client_changes(doc):
 	if doc.is_new():
 		changed = [f for f in SERVER_OWNED_FIELDS if doc.get(f)]
 	else:
+		before = doc.get_doc_before_save()
+		for f in SERVER_DERIVED_FIELDS:
+			if before is not None and doc.has_value_changed(f):
+				doc.set(f, before.get(f))
 		changed = [f for f in SERVER_OWNED_FIELDS if doc.has_value_changed(f)]
 	if changed:
 		labels = ", ".join(doc.meta.get_label(f) for f in changed)

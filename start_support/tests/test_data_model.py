@@ -203,11 +203,16 @@ class TestTicketDataModel(DataModelTestCase):
 		for fieldname, value in (
 			("ss_tenant_id", None),
 			("ss_needs_tenant_review", 1),
-			("ss_stepper_stage", "Closed"),
 			("ss_source_channel", "Widget"),
 		):
 			with self.subTest(fieldname=fieldname), self.assertRaises(frappe.PermissionError):
 				frappe.client.set_value("HD Ticket", ticket.name, fieldname, value)
+		# Derived fields (1.3 F2): a client value is replaced by the stored one, not refused.
+		for fieldname, value in (("ss_stepper_stage", "Closed"), ("ss_assigned_at", "2020-01-01 00:00:00")):
+			with self.subTest(fieldname=fieldname):
+				stored = frappe.db.get_value("HD Ticket", ticket.name, fieldname)
+				frappe.client.set_value("HD Ticket", ticket.name, fieldname, value)
+				self.assertEqual(frappe.db.get_value("HD Ticket", ticket.name, fieldname), stored)
 
 	def test_customer_change_rederives_tenant_and_logs_event(self):
 		_, hd_a = self.make_customer("A")

@@ -495,15 +495,29 @@ class TestCustomerReplies(LifecycleTestCase):
 		self.assertEqual((last.from_value, last.to_value, last.actor_type), (REPLIED, OPEN, "Customer"))
 		self.assertNotIn("unexpected", self.data(last))
 
-	def test_customer_reply_on_in_progress_is_logged_as_unexpected(self):
-		"""Helpdesk returns any replied-to ticket to the reopen status (decision T4)."""
-		ticket = self.new_ticket(status=IN_PROGRESS)
-		# Error Logs are written outside the test transaction, so the log call is patched.
+	def test_customer_reply_on_an_active_ticket_is_a_normal_transition(self):
+		"""T6b (decision 2026-12-07, item 3): Helpdesk returns any replied-to ticket to the
+		reopen status; recorded as a normal Status Changed event by the customer."""
+		for source in (TRIAGED, IN_PROGRESS, PENDING_INTERNAL):
+			with self.subTest(source=source):
+				ticket = self.new_ticket(status=source)
+				# Error Logs are written outside the test transaction, so the call is patched.
+				with patch("frappe.log_error") as log_error:
+					self.portal_reply(ticket)
+				self.assertEqual(log_error.call_count, 0)
+				last = self.events(ticket, "Status Changed")[-1]
+				self.assertEqual((last.from_value, last.to_value), (source, OPEN))
+				self.assertEqual((last.actor, last.actor_type), (self.cust, "Customer"))
+				self.assertNotIn("unexpected", self.data(last))
+				self.assertEqual(self.events(ticket, "Reopened"), [])
+
+	def test_unlisted_server_path_is_still_logged(self):
+		"""Decision T4 still holds for pairs outside the matrix."""
+		ticket = self.new_ticket(status=CANCELLED)
 		with patch("frappe.log_error") as log_error:
-			self.portal_reply(ticket)
+			self.portal_reply(ticket)  # Cancelled -> Open by a customer is not in the matrix
 		self.assertEqual(log_error.call_count, 1)
 		last = self.events(ticket, "Status Changed")[-1]
-		self.assertEqual((last.from_value, last.to_value), (IN_PROGRESS, OPEN))
 		self.assertEqual(self.data(last)["unexpected"], 1)
 
 	def test_incoming_email_on_closed_reopens(self):
@@ -593,6 +607,67 @@ class TestReopenHistory(LifecycleTestCase):
 		ticket = self.new_ticket(status=RESOLVED)
 		with self.assertRaises(InvalidTransitionError):
 			self.set_status(self.cs, ticket, OPEN)
+
+
+class TestAgentScreenResolve(LifecycleTestCase):
+	"""Decision 2026-12-07, item 2: agents resolve from the agent screen."""
+
+	def layout(self, user):
+		from helpdesk.helpdesk.doctype.hd_ticket.api import get_ticket_customizations
+
+		return [f["fieldname"] for f in self.as_user(user, get_ticket_customizations)["fields"]]
+
+	def test_resolution_fields_on_the_agent_screen(self):
+		self.assertIn("resolution_details", self.layout(self.cs))
+		self.assertNotIn("ss_technical_resolution", self.layout(self.cs))  # no permlevel 1
+		for user in (self.tl, self.am):
+			with self.subTest(user=user):
+				self.assertIn("ss_technical_resolution", self.layout(user))
+
+	def test_agent_resolves_with_the_screen_calls(self):
+		"""The agent screen saves one field at a time (frappe.client.set_value, K-3)."""
+		ticket = self.new_ticket(status=IN_PROGRESS)
+		frappe.set_user(self.cs)
+		try:
+			frappe.client.set_value("HD Ticket", ticket, "resolution_details", "Restarted the sync job")
+			frappe.client.set_value("HD Ticket", ticket, "status", RESOLVED)
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(frappe.db.get_value("HD Ticket", ticket, "status"), RESOLVED)
+		self.assertEqual(len(self.events(ticket, "Resolved")), 1)
+
+	def test_customer_never_gets_the_resolution_rows(self):
+		from start_support.setup.install import AGENT_TEMPLATE_FIELDS
+
+		self.assertIn("resolution_details", AGENT_TEMPLATE_FIELDS)
+		rows = frappe.get_all(
+			"HD Ticket Template Field",
+			filters={"parent": "Default", "fieldname": ["in", ["resolution_details", "ss_technical_resolution"]]},
+			pluck="visible_to",
+		)
+		self.assertEqual(rows, ["Agents", "Agents"])
+
+
+class TestStaleSave(LifecycleTestCase):
+	"""1.3 finding F2 (item 5): a whole-document save of a ticket loaded before an
+	assignment. Assignment writes ss_stepper_stage / ss_assigned_at without changing
+	`modified`, so the stale copy still passes Frappe's timestamp check."""
+
+	def test_form_opened_before_an_assignment_can_still_be_saved(self):
+		from frappe.desk.form.save import savedocs
+
+		ticket = self.new_ticket(team=False)
+		form = self.as_user(self.cs, lambda: frappe.get_doc("HD Ticket", ticket).as_dict())
+		self.as_user(self.am, frappe.desk.form.assign_to.add, {"doctype": "HD Ticket", "name": ticket, "assign_to": [self.cs]})
+		self.assertEqual(self.stage(ticket), "Assigned")
+		self.assertNotEqual(form["ss_stepper_stage"], "Assigned")
+
+		form["ss_impact"] = "High"
+		self.as_user(self.cs, savedocs, json.dumps(form, default=str), "Save")
+		values = frappe.db.get_value("HD Ticket", ticket, ["ss_impact", "ss_stepper_stage", "ss_assigned_at"], as_dict=True)
+		self.assertEqual(values.ss_impact, "High")
+		self.assertEqual(values.ss_stepper_stage, "Assigned")  # the server's value is kept
+		self.assertTrue(values.ss_assigned_at)
 
 
 class TestStepper(LifecycleTestCase):
@@ -731,3 +806,57 @@ def _call_text(text: str, open_paren: int) -> str:
 			if depth == 0:
 				return text[open_paren : i + 1]
 	return text[open_paren:]
+
+
+class TestProjectPicker(LifecycleTestCase):
+	"""1.3 acceptance item 8: agents pick a project without ERPNext Project read."""
+
+	def setUp(self):
+		super().setUp()
+		self.enterContext(patch("frappe.core.doctype.user.user.throttle_user_creation"))
+		self.project = self.make_project(self.customer, "Active")
+		self.closed = self.make_project(self.customer, "Done")
+		frappe.db.set_value("Project", self.closed, "status", "Completed")
+		other_customer, _ = self.make_customer("Other")
+		self.foreign = self.make_project(other_customer, "Foreign")
+		self.ticket = self.new_ticket()
+
+	def search(self, user, page):
+		from start_support.permissions import project_link
+
+		request = frappe._dict(headers={"Referer": f"http://start.erp:8000{page}"})
+		with patch.object(frappe.local, "request", request, create=True):
+			return self.as_user(user, project_link.search_link, "Project", "")
+
+	def test_agent_sees_only_active_projects_of_the_ticket_customer(self):
+		for page in (f"/helpdesk/tickets/{self.ticket}", f"/app/hd-ticket/{self.ticket}"):
+			with self.subTest(page=page):
+				rows = self.search(self.cs, page)
+				self.assertEqual([r["value"] for r in rows], [self.project])
+				self.assertEqual(set(rows[0]), {"value", "description"})
+
+	def test_no_ticket_context_returns_nothing(self):
+		self.assertEqual(self.search(self.cs, "/helpdesk/tickets/new"), [])
+		self.assertEqual(self.search(self.cs, "/helpdesk/tickets"), [])
+
+	def test_ticket_the_agent_cannot_read_returns_nothing(self):
+		self.assertEqual(self.search(self.tech, f"/helpdesk/tickets/{self.ticket}"), [])
+
+	def test_agent_can_pick_the_project_but_cannot_read_project_fields(self):
+		frappe.set_user(self.cs)
+		try:
+			frappe.client.set_value("HD Ticket", self.ticket, "ss_project", self.project)
+			with self.assertRaises(frappe.PermissionError):
+				frappe.client.get("Project", self.project)
+			with self.assertRaises(frappe.PermissionError):
+				frappe.client.get_value("Project", "customer", {"name": self.project})
+			self.assertFalse(frappe.has_permission("Project", "read"))
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(frappe.db.get_value("HD Ticket", self.ticket, "ss_project"), self.project)
+
+	def test_users_with_project_read_get_the_normal_search(self):
+		from start_support.permissions import project_link
+
+		with patch.object(project_link, "_previous", return_value=lambda *a, **k: ["normal"]):
+			self.assertEqual(project_link.search_link("Project", ""), ["normal"])  # Administrator
