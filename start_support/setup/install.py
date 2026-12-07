@@ -19,6 +19,7 @@ DEFAULT_TEMPLATE = "Default"
 AGENT_TEMPLATE_FIELDS = (
 	"ss_tenant_id",
 	"ss_needs_tenant_review",
+	"customer",  # Spec 1.5 §7: the new-ticket page needs it for the project picker
 	"ss_project",
 	"ss_product",
 	"ss_category",
@@ -47,6 +48,9 @@ def after_migrate():
 	from start_support.lifecycle import ensure_statuses
 
 	ensure_statuses()  # Spec 1.3 §3
+	from start_support.setup.workspace import ensure_workspace
+
+	ensure_workspace()  # Spec 1.5: brand, "Pending Customer" label, project picker script
 
 
 def add_default_template_fields():
@@ -59,9 +63,18 @@ def add_default_template_fields():
 	if not missing:
 		return
 	for fieldname in missing:
-		template.append(
+		row = template.append(
 			"fields",
 			{"fieldname": fieldname, "required": 0, "visible_to": "Agents", "editable_after_creation": 0},
 		)
+		# Place a row before the next listed field that is already there (Spec 1.5: the
+		# customer row goes before Project), so the new-ticket form reads in order.
+		after = AGENT_TEMPLATE_FIELDS[AGENT_TEMPLATE_FIELDS.index(fieldname) + 1 :]
+		anchor = next((r for r in template.fields if r.fieldname in after and r is not row), None)
+		if anchor:
+			template.fields.remove(row)
+			template.fields.insert(template.fields.index(anchor), row)
+	for idx, r in enumerate(template.fields, start=1):
+		r.idx = idx
 	template.flags.ignore_permissions = True
 	template.save()

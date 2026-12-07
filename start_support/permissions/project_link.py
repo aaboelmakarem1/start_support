@@ -10,8 +10,15 @@ The agent screen sends no ticket in the search request (Link.vue posts doctype, 
 filters and page_length only), so the ticket comes from the page the request was made on
 (`Referer`: /helpdesk/tickets/<name> or /app/hd-ticket/<name>). Without a readable ticket,
 nothing is returned. Users with Project read permission get Frappe's normal search.
+
+New-ticket page (Spec 1.5 §7, decision U5): there is no ticket yet. The "Project by
+customer" form script asks `start_support.api.customer_projects` for the chosen
+customer's project names and narrows the field with Helpdesk's `applyFilters`, which
+sends `filters = {"name": ["in", [...]]}`. Those names are checked again here: only
+active projects of a customer the agent may pick (`api.customer_allowed`) are returned.
 """
 
+import json
 import re
 from urllib.parse import unquote, urlparse
 
@@ -22,6 +29,7 @@ from start_support.start_support.doctype.support_tenant.support_tenant import ge
 
 CMD = "frappe.desk.search.search_link"
 MINE = "start_support.permissions.project_link.search_link"
+NEW_TICKET_PAGES = (re.compile(r"^/helpdesk/tickets/new/?$"),)
 TICKET_PAGES = (
 	re.compile(r"^/helpdesk/tickets/([^/?#]+)"),
 	re.compile(r"^/app/hd-ticket/([^/?#]+)"),
@@ -32,7 +40,61 @@ TICKET_PAGES = (
 def search_link(doctype: str, txt: str = "", *args, **kwargs):
 	if doctype != "Project" or frappe.has_permission("Project", "read") or not is_agent():
 		return frappe.call(_previous(), doctype, txt, *args, **kwargs)
-	return ticket_projects(ticket_from_referer(), txt, page_length=kwargs.get("page_length") or 10)
+	page_length = kwargs.get("page_length") or 10
+	ticket = ticket_from_referer()
+	if not ticket and referer_path_matches(NEW_TICKET_PAGES):
+		return new_ticket_projects(named_in(kwargs.get("filters")), txt, page_length=page_length)
+	return ticket_projects(ticket, txt, page_length=page_length)
+
+
+def new_ticket_projects(names: list[str], txt: str = "", page_length: int = 10) -> list[dict]:
+	"""The named projects that are active and belong to a customer the agent may pick."""
+	from start_support.api import customer_allowed
+
+	if not names:
+		return []
+	or_filters = {"name": ["like", f"%{txt}%"], "project_name": ["like", f"%{txt}%"]} if txt else None
+	rows = frappe.get_all(
+		"Project",
+		filters={"name": ["in", names[:200]], "status": "Open", "is_active": "Yes"},
+		or_filters=or_filters,
+		fields=["name", "project_name", "customer"],
+		order_by="project_name asc",
+		limit=min(int(page_length or 10), 50),
+	)
+	allowed = {}
+	out = []
+	for r in rows:
+		if r.customer not in allowed:
+			hd_customer = frappe.db.get_value("HD Customer", {"erpnext_customer": r.customer})
+			allowed[r.customer] = bool(hd_customer) and customer_allowed(hd_customer)
+		if allowed[r.customer]:
+			out.append({"value": r.name, "description": r.project_name})
+	return out
+
+
+def named_in(filters) -> list[str]:
+	"""Names from `{"name": ["in", [...]]}` or `[["Project", "name", "in", [...]]]`."""
+	if isinstance(filters, str):
+		try:
+			filters = json.loads(filters)
+		except ValueError:
+			return []
+	conditions = []
+	if isinstance(filters, dict):
+		value = filters.get("name")
+		if isinstance(value, list | tuple) and len(value) == 2:
+			conditions.append(("name", value[0], value[1]))
+	elif isinstance(filters, list | tuple):
+		for c in filters:
+			if isinstance(c, list | tuple) and len(c) in (3, 4):
+				conditions.append(tuple(c[-3:]))
+	for fieldname, operator, value in conditions:
+		if fieldname == "name" and str(operator).lower() == "in":
+			if isinstance(value, str):
+				value = [v.strip() for v in value.split(",") if v.strip()]
+			return [str(v) for v in value or []]
+	return []
 
 
 def ticket_projects(ticket: str | None, txt: str = "", page_length: int = 10) -> list[dict]:
@@ -60,12 +122,21 @@ def ticket_projects(ticket: str | None, txt: str = "", page_length: int = 10) ->
 	return [{"value": r.name, "description": r.project_name} for r in rows]
 
 
-def ticket_from_referer() -> str | None:
+def referer_path() -> str | None:
 	request = getattr(frappe.local, "request", None)
 	referer = request.headers.get("Referer") if request else None
-	if not referer:
+	return unquote(urlparse(referer).path) if referer else None
+
+
+def referer_path_matches(patterns) -> bool:
+	path = referer_path()
+	return bool(path) and any(p.match(path) for p in patterns)
+
+
+def ticket_from_referer() -> str | None:
+	path = referer_path()
+	if not path:
 		return None
-	path = unquote(urlparse(referer).path)
 	for pattern in TICKET_PAGES:
 		match = pattern.match(path)
 		if match and match.group(1) != "new":

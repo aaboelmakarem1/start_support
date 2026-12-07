@@ -15,9 +15,13 @@ no_cache = 1
 
 HELPDESK_TEMPLATE = "helpdesk/www/helpdesk/index.html"
 BRAND_STYLESHEETS = (
+	"/assets/start_support/css/fonts.css",  # Spec 1.5 §4
 	"/assets/start_support/css/tokens.css",
 	"/assets/start_support/css/helpdesk-theme.css",
 )
+# Spec 1.5 §5/§6 (decision U4): read-only ticket stepper and the list's "Pending Customer"
+# label. Deferred; it does nothing when its anchor is missing.
+AGENT_SCRIPTS = ("/assets/start_support/js/ticket-stepper.js",)
 
 # Dark is the default for the agent UI (design rules: dark first). frappe-ui keeps the
 # user's choice in localStorage["theme"] ("light" | "dark" | "system"); Helpdesk writes
@@ -42,8 +46,11 @@ def get_context(context):
 		f'<link rel="stylesheet" href="{href}?v={version}" data-start-support-theme>'
 		for href in BRAND_STYLESHEETS
 	)
+	scripts = "".join(
+		f'<script defer src="{src}?v={version}" data-start-support-theme></script>' for src in AGENT_SCRIPTS
+	)
 	if "</head>" in html:
-		html = html.replace("</head>", f"{DEFAULT_THEME_SCRIPT}{links}</head>", 1)
+		html = html.replace("</head>", f"{DEFAULT_THEME_SCRIPT}{links}{scripts}</head>", 1)
 
 	context.start_support_html = html
 	return context

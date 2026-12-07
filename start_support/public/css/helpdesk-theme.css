@@ -94,3 +94,76 @@ html[data-theme] :is(.cursor-pointer, .group\/sidebar-item).bg-surface-elevation
 html[data-theme] button[role="switch"][data-state="checked"] {
   background-color: var(--accent);
 }
+
+/* ---- Spec 1.5 theme pass (R5), approved 2026-12-08 --------------------------------- */
+
+/* T-4: frappe-ui "blue" buttons (e.g. onboarding "Start now") become the neutral button.
+   Lime stays scarce: one primary per view (design rules). */
+html[data-theme] button:is(.bg-surface-blue-2, .bg-surface-blue-6) {
+  background-color: var(--surface-gray-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--border-control);
+}
+html[data-theme] button:is(.bg-surface-blue-2, .bg-surface-blue-6):hover {
+  background-color: var(--surface-gray-3);
+}
+html[data-theme] button:is(.bg-surface-blue-2, .bg-surface-blue-6) :is(span, svg) {
+  color: inherit;
+}
+
+/* T-5: violet is internal-only. Helpdesk colours the "resolution due in" SLA badge
+   violet; a healthy SLA is `success` (design rules: status colours carry SLA meaning). */
+html[data-theme] .rounded-full.text-ink-violet-7.bg-surface-violet-2 {
+  color: var(--success);
+  background-color: var(--success-subtle);
+}
+
+/* T-6: selected list rows use the accent tint (the header row keeps its own style). */
+html[data-theme] .grid.items-center.gap-4.px-2:not(.bg-surface-gray-2):has(> div input[type="checkbox"]:checked) {
+  background-color: var(--accent-subtle);
+  border-radius: var(--radius-sm, 6px);
+}
+
+/* T-7: checked checkboxes: lime fill with Helpdesk's own dark tick (readable on lime). */
+html[data-theme] input[type="checkbox"][data-slot="control"]:is(:checked, :indeterminate) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* F-4: display font on page titles (list title, ticket subject); mono with tabular
+   figures on ticket IDs and SLA timers. */
+html[data-theme] #app-header .text-lg-medium {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[data-theme] .grid.items-center.gap-4.px-2 > .text-ink-gray-9 span.text-ink-gray-6,
+html[data-theme] .grid.items-center.gap-4.px-2 .rounded-full.select-none {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Spec 1.5 §6: ticket progress stepper (drawn by ticket-stepper.js) ------------ */
+/* From design/styles/start-support-components.css (.ss-steps), tokens only. */
+.ss-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-100);
+  overflow-x: auto;
+}
+.ss-stepper[hidden] { display: none; }
+.ss-steps { display: flex; align-items: center; gap: 0; flex: 1; min-width: max-content; }
+.ss-step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); white-space: nowrap; font-family: var(--font-sans); }
+.ss-step__dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border-control); display: grid; place-items: center; flex: none; }
+.ss-step.is-done { color: var(--ink-2); }
+.ss-step.is-done .ss-step__dot { background: var(--accent); border-color: var(--accent); }
+.ss-step.is-done .ss-step__dot::after { content: ""; width: 6px; height: 3px; border: solid var(--on-accent); border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg) translateY(-1px); }
+.ss-step.is-current { color: var(--ink); font-weight: 600; }
+.ss-step.is-current .ss-step__dot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.ss-step.is-current .ss-step__dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ss-step__bar { flex: 1; min-width: 16px; height: 1.5px; background: var(--border-subtle); margin: 0 8px; }
+.ss-step__bar.is-done { background: var(--accent); }
+.ss-stepper__meta { font: 500 11px/16px var(--font-mono); letter-spacing: 0.04em; color: var(--ink-3); white-space: nowrap; }

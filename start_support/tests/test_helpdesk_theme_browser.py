@@ -10,6 +10,8 @@ What it proves, in a fresh browser (empty localStorage) as Administrator:
 2. One accent check: the active sidebar item's text is the dark `--accent-ink` (lime)
    and its inset bar is `--accent`, as the bridge stylesheet sets.
 
+3. Spec 1.5 workspace check (test_workspace_stepper_relabel_fonts_and_r5).
+
 Side effects on start.erp, all reverted or expected: one Administrator session row
 (deleted in tearDown) and Administrator's last_login/last_active (Frappe updates these
 when any session starts).
@@ -110,3 +112,83 @@ class TestHelpdeskThemeBrowser(IntegrationTestCase):
 		self.assertEqual(r["itemColor"], r["accentInk"], f"active item {r['itemText']!r}")
 		self.assertIn(r["accent"], r["itemShadow"])
 		self.assertIn("inset", r["itemShadow"])
+
+	def test_workspace_stepper_relabel_fonts_and_r5(self):
+		"""Spec 1.5 (U4 condition): the stepper is drawn under the header from Ticket
+		Events, does nothing (and breaks nothing) when its anchor is missing, comes back
+		when the anchor returns; the list relabel, fonts, brand and R5 colours hold.
+		Probe elements are added in the page only; no data is changed."""
+		from start_support.api import ticket_progress
+
+		ticket = frappe.db.get_value("HD Ticket", {}, "name", order_by="creation desc")
+		if not ticket:
+			self.skipTest("No HD Ticket on this site to open")
+		expected = next(s["label"] for s in ticket_progress(ticket)["stages"] if s["state"] == "current")
+
+		ready_js = """(() => {
+		  const st = window.__ssCheck || (window.__ssCheck = {phase: 0, errors: []});
+		  const wait = (ms) => Date.now() - st.t < ms;
+		  const probe = (html) => { const d = document.createElement('div'); d.setAttribute('data-ss-probe', '1');
+		    d.innerHTML = html; document.body.appendChild(d); return d.firstElementChild; };
+		  if (st.phase === 0) {
+		    if (!document.querySelector('#ss-ticket-stepper [aria-current=step]')) return false;
+		    window.addEventListener('error', (e) => st.errors.push(String(e.message)));
+		    document.fonts.load('600 16px "Space Grotesk"'); document.fonts.load('12px "JetBrains Mono"');
+		    st.cell = probe('<div class="flex items-center justify-start w-full"><svg></svg><span class="truncate flex-1 text-base">Replied</span></div>');
+		    st.badge = probe('<div class="rounded-full text-ink-violet-7 bg-surface-violet-2">Due in 2h</div>');
+		    st.button = probe('<button class="text-ink-blue-5 bg-surface-blue-2">Start now</button>');
+		    st.box = probe('<input type="checkbox" data-slot="control" checked>');
+		    st.phase = 1; st.t = Date.now(); return false;
+		  }
+		  if (st.phase === 1) {
+		    if (wait(1500)) return false;
+		    const el = document.getElementById('ss-ticket-stepper');
+		    const color = (v) => { const d = document.createElement('div'); d.style.color = v; document.body.appendChild(d);
+		      const c = getComputedStyle(d).color; d.remove(); return c; };
+		    st.r = {
+		      afterHeaderBar: el.previousElementSibling === document.getElementById('app-header').parentElement,
+		      steps: el.querySelectorAll('.ss-step').length,
+		      current: el.querySelector('[aria-current=step]').textContent.trim(),
+		      relabel: st.cell.querySelector('span').textContent.trim(),
+		      displayFont: document.fonts.check('600 16px "Space Grotesk"'),
+		      monoFont: document.fonts.check('12px "JetBrains Mono"'),
+		      logo: [...document.querySelectorAll('img')].some(i => (i.getAttribute('src') || '').includes('/assets/start_support/brand/')),
+		      badge: getComputedStyle(st.badge).color, success: color('var(--success)'),
+		      button: getComputedStyle(st.button).backgroundColor, neutral: (() => { const d = document.createElement('button');
+		        d.style.backgroundColor = 'var(--surface-gray-2)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })(),
+		      box: getComputedStyle(st.box).color, accent: color('var(--accent)'),
+		    };
+		    document.getElementById('app-header').id = 'ss-app-header-hidden';
+		    el.remove();
+		    document.body.appendChild(document.createElement('i'));
+		    st.phase = 2; st.t = Date.now(); return false;
+		  }
+		  if (st.phase === 2) {
+		    if (wait(1500)) return false;
+		    st.r.drawnWithoutAnchor = !!document.getElementById('ss-ticket-stepper');
+		    document.getElementById('ss-app-header-hidden').id = 'app-header';
+		    document.body.appendChild(document.createElement('i'));
+		    st.phase = 3; st.t = Date.now(); return false;
+		  }
+		  if (wait(2500)) return false;
+		  st.r.redrawn = !!document.querySelector('#ss-ticket-stepper [aria-current=step]');
+		  st.r.pageAlive = !!document.querySelector('#app-header header');
+		  st.r.errors = st.errors;
+		  return true;
+		})()"""
+		with HeadlessPage(self.chrome, self.host, self.port) as page:
+			r = page.open_and_evaluate(f"/helpdesk/tickets/{ticket}", self.sid, ready_js, "window.__ssCheck.r", timeout=90)
+
+		self.assertTrue(r["afterHeaderBar"], r)
+		self.assertEqual(r["steps"], 8)
+		self.assertEqual(r["current"], expected)
+		self.assertEqual(r["relabel"], "Pending Customer")
+		self.assertTrue(r["displayFont"] and r["monoFont"], r)
+		self.assertTrue(r["logo"])
+		self.assertEqual(r["badge"], r["success"])  # violet SLA badge -> success
+		self.assertEqual(r["button"], r["neutral"])  # blue button -> neutral
+		self.assertEqual(r["box"], r["accent"])  # checked box -> accent
+		self.assertFalse(r["drawnWithoutAnchor"])
+		self.assertTrue(r["redrawn"])
+		self.assertTrue(r["pageAlive"])
+		self.assertEqual(r["errors"], [])
