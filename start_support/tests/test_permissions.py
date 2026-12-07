@@ -129,8 +129,16 @@ class PermissionTestCase(DataModelTestCase):
 			values["customer"] = hd_customer
 		name = self.make_ticket(**values).name
 		# Place the ticket in its tenant directly: derivation is 1.1's job and is tested there.
+		# The project too: 1.4 defaults a customer's only active project (M5), but these
+		# scope tests need tProject to be the only ticket on the project.
 		frappe.db.set_value(
-			"HD Ticket", name, {"ss_tenant_id": tenant, "ss_needs_tenant_review": 0 if tenant else 1}
+			"HD Ticket",
+			name,
+			{
+				"ss_tenant_id": tenant,
+				"ss_needs_tenant_review": 0 if tenant else 1,
+				"ss_project": fields.get("ss_project"),
+			},
 		)
 		return name
 

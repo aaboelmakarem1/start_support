@@ -32,6 +32,12 @@ class SupportTenant(Document):
 		self.validate_default_project()
 		self.set_verification()
 
+	def after_insert(self):
+		# Spec 1.4 M3: the customer's first tenant switches "Tenant required" on.
+		from start_support.mapping import on_tenant_insert
+
+		on_tenant_insert(self)
+
 	def validate_products(self):
 		seen = set()
 		for row in self.products:

@@ -173,6 +173,8 @@ doc_events = {
 		"on_update": "start_support.lifecycle.on_todo_change",
 		"on_trash": "start_support.lifecycle.on_todo_change",
 	},
+	"HD Customer": {"validate": "start_support.mapping.validate_hd_customer"},
+	"Contact": {"on_update": "start_support.mapping.on_contact_update"},
 	"User": {"validate": "start_support.permissions.user.validate"},
 	# Spec 1.2 §9.3 G4: internal comment files stay off customer-visible records.
 	"File": {"before_insert": "start_support.permissions.file.before_insert"},

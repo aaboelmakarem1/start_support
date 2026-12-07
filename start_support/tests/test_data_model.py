@@ -221,6 +221,8 @@ class TestTicketDataModel(DataModelTestCase):
 		ticket = self.make_ticket(customer=hd_a)
 		self.assertEqual(ticket.ss_tenant_id, tenant_a)
 
+		# B has no tenant but requires one (Spec 1.4 M3: the default is "not required").
+		frappe.db.set_value("HD Customer", hd_b, "ss_tenant_required", 1)
 		ticket.reload()  # Helpdesk updates the ticket after insert
 		ticket.customer = hd_b  # B has no tenant
 		ticket.save(ignore_permissions=True)

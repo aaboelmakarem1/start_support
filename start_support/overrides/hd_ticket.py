@@ -13,11 +13,10 @@ the queued lifecycle events and the stepper stage.
 import frappe
 from frappe import _
 
-from start_support import lifecycle, ticket_events
+from start_support import lifecycle, mapping, ticket_events
 from start_support.server_write import is_server_write, server_write
 from start_support.start_support.doctype.support_category.support_category import get_level
 from start_support.start_support.doctype.support_tenant.support_tenant import (
-	get_active_tenants,
 	get_erpnext_customer,
 )
 
@@ -112,24 +111,39 @@ def set_source_channel(doc):
 
 
 def derive_tenant(doc):
-	if not (doc.is_new() or doc.has_value_changed("customer")):
+	"""1.1 §3.4 with the 1.4 rules: "Tenant required" (M3) and the contact (M4)."""
+	if doc.is_new() or doc.has_value_changed("customer"):
+		_derive(doc)
 		return
+	if doc.has_value_changed("contact") and doc.customer and not _tenant_set_by_hand(doc):
+		before = doc.ss_tenant_id
+		_derive(doc)
+		if doc.ss_tenant_id != before:
+			doc.flags[TENANT_EVENT_FLAG] = {"actor_type": "System", "reason": _("Derived from contact")}
+
+
+def _derive(doc):
 	if not doc.customer:
 		doc.ss_tenant_id = None
 		doc.ss_needs_tenant_review = 0
 		return
-	# A tenant supplied by trusted server code (e.g. a verified integration) is kept
-	# if it belongs to this customer; validate_tenant checks it.
 	if doc.ss_tenant_id and is_server_write() and _tenant_customer(doc.ss_tenant_id) == doc.customer:
 		doc.ss_needs_tenant_review = 0
 		return
-	tenants = get_active_tenants(doc.customer)
-	if len(tenants) == 1:
-		doc.ss_tenant_id = tenants[0]
-		doc.ss_needs_tenant_review = 0
-	else:  # 0 or more than 1: never guess
-		doc.ss_tenant_id = None
-		doc.ss_needs_tenant_review = 1
+	tenant, needs_review, _basis = mapping.derive_tenant_for(doc.customer, doc.contact)
+	doc.ss_tenant_id = tenant
+	doc.ss_needs_tenant_review = needs_review
+
+
+def _tenant_set_by_hand(doc) -> bool:
+	"""A tenant chosen through set_ticket_tenant is never replaced by derivation (1.4 §5.2)."""
+	return bool(
+		doc.ss_tenant_id
+		and frappe.db.exists(
+			"Ticket Event",
+			{"ticket": doc.name, "event_type": "Tenant Changed", "actor_type": "User", "to_value": doc.ss_tenant_id},
+		)
+	)
 
 
 def validate_tenant(doc):
@@ -201,8 +215,10 @@ def _changed(doc, fieldname) -> bool:
 
 
 def set_default_project(doc):
-	if doc.is_new() and not doc.ss_project and doc.ss_tenant_id:
-		doc.ss_project = frappe.db.get_value("Support Tenant", doc.ss_tenant_id, "default_project")
+	"""On insert: the tenant's default project, else the customer's only active project
+	(1.4 M5). Several active projects: left empty for the agent."""
+	if doc.is_new() and not doc.ss_project and doc.customer:
+		doc.ss_project = mapping.default_project_for(doc.customer, doc.ss_tenant_id)
 
 
 def validate_project(doc):
