@@ -162,8 +162,13 @@ required_apps = ["helpdesk"]
 doc_events = {
 	"HD Ticket": {
 		"validate": "start_support.overrides.hd_ticket.validate",
+		"on_update": "start_support.overrides.hd_ticket.on_update",
 	},
 }
+
+# Idempotent setup after every migrate (Spec 1.1 §6): adds missing Start Support rows
+# to Helpdesk's Default ticket template, never edits or removes existing rows.
+after_migrate = ["start_support.setup.install.after_migrate"]
 
 # Fixtures
 # --------

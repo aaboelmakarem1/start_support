@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "allow_rename": 0,
+ "autoname": "autoincrement",
+ "creation": "2026-12-07 12:00:00.000000",
+ "description": "Append-only ticket lifecycle log (PRD 17.3 #3). No role may edit or delete events.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ticket",
+  "event_type",
+  "from_value",
+  "to_value",
+  "stage",
+  "column_break_main",
+  "occurred_at",
+  "actor",
+  "actor_type",
+  "idempotency_key",
+  "section_details",
+  "reason",
+  "data",
+  "section_restricted",
+  "technical_snapshot"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ticket",
+   "options": "HD Ticket",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "event_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event Type",
+   "options": "Created\nStatus Changed\nAssignment Changed\nPriority Changed\nResolved\nReopened\nTenant Changed",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stage",
+   "fieldtype": "Select",
+   "label": "Stage",
+   "options": "\nReceived\nTriaged\nRouted\nAssigned\nIn Progress\nPending / Review\nResolved\nClosed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "occurred_at",
+   "fieldtype": "Datetime",
+   "label": "Occurred At",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "actor",
+   "fieldtype": "Link",
+   "label": "Actor",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actor_type",
+   "fieldtype": "Select",
+   "label": "Actor Type",
+   "options": "User\nCustomer\nSystem\nIntegration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency Key",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_details",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "data",
+   "fieldtype": "JSON",
+   "label": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_restricted",
+   "fieldtype": "Section Break",
+   "label": "Restricted",
+   "permlevel": 1
+  },
+  {
+   "description": "Copy of the ticket's technical resolution at this event. Same permission level as the ticket field.",
+   "fieldname": "technical_snapshot",
+   "fieldtype": "Long Text",
+   "label": "Technical Resolution Snapshot",
+   "permlevel": 1,
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Start Support",
+ "name": "Ticket Event",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "name",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}
