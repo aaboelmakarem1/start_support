@@ -39,6 +39,9 @@ def after_migrate():
 	ensure_ticket_permissions()  # Spec 1.2 §5
 	check_helpdesk_perm_drift()  # Spec 1.2 R2
 	add_default_template_fields()
+	from start_support.lifecycle import ensure_statuses
+
+	ensure_statuses()  # Spec 1.3 §3
 
 
 def add_default_template_fields():

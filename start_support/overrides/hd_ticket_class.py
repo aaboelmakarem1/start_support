@@ -7,12 +7,17 @@ which `override_whitelisted_methods` never sees, so they are wrapped here instea
   assign agents to their own ticket. Agents only.
 - G2 `get_last_communication` (decision P7): customers get the Communication without
   `bcc` and without internal-user addresses.
+- K-7 `on_trash` (Spec 1.3 §8, decision T6): a ticket with Ticket Events is never
+  deleted, including Administrator's force delete (helpdesk.api.ticket.delete_ticket):
+  `frappe.delete_doc` runs on_trash even with force. Checked before Helpdesk's own
+  on_trash, so no customer notification goes out for a refused delete.
 """
 
 import frappe
 from frappe import _
 
 from helpdesk.utils import is_agent
+from start_support.lifecycle import block_delete
 from start_support.permissions.customer_api import sanitize_row
 
 
@@ -29,3 +34,7 @@ class HDTicketGuards:
 		if communication is None or is_agent():
 			return communication
 		return sanitize_row("Communication", communication.as_dict())
+
+	def on_trash(self):
+		block_delete(self)
+		return super().on_trash()

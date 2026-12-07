@@ -169,6 +169,10 @@ doc_events = {
 		"on_update": "start_support.overrides.hd_ticket.on_update",
 	},
 	# Spec 1.2 §3.2: customer users never hold a desk role (AC-014).
+	"ToDo": {
+		"on_update": "start_support.lifecycle.on_todo_change",
+		"on_trash": "start_support.lifecycle.on_todo_change",
+	},
 	"User": {"validate": "start_support.permissions.user.validate"},
 	# Spec 1.2 §9.3 G4: internal comment files stay off customer-visible records.
 	"File": {"before_insert": "start_support.permissions.file.before_insert"},

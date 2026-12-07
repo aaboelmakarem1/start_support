@@ -5,13 +5,15 @@ validate (runs after Helpdesk's own validate):
 2. set the source channel on insert;
 3. derive the tenant on insert and when the customer changes (§3.4: never guess);
 4. check tenant, project, product, category and team leader links (§3.3).
-on_update: write a Tenant Changed event when an existing ticket's tenant changed.
+5. the state machine (start_support.lifecycle, Spec 1.3): transition check and queued events.
+on_update: write a Tenant Changed event when an existing ticket's tenant changed, then
+the queued lifecycle events and the stepper stage.
 """
 
 import frappe
 from frappe import _
 
-from start_support import ticket_events
+from start_support import lifecycle, ticket_events
 from start_support.server_write import is_server_write, server_write
 from start_support.start_support.doctype.support_category.support_category import get_level
 from start_support.start_support.doctype.support_tenant.support_tenant import (
@@ -51,12 +53,14 @@ def validate(doc, method=None):
 	validate_category(doc)
 	validate_lead_user(doc)
 	queue_tenant_event(doc)
+	lifecycle.validate_transition(doc)
 
 
 def on_update(doc, method=None):
 	pending = doc.flags.pop(TENANT_EVENT_FLAG, None)
 	if pending:
 		ticket_events.record(doc.name, "Tenant Changed", **pending)
+	lifecycle.write_events(doc)
 
 
 # 1. Server-owned fields -----------------------------------------------------------

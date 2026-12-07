@@ -1,9 +1,9 @@
 """Write Ticket Events: the only way events are created (Spec 1.1 §4.2).
 
 Phase 1 event types (Spec 1.1 §4.2, amendment S6). This module records events; the
-hooks that write the lifecycle types (Created, Status Changed, Assignment Changed,
-Priority Changed, Resolved, Reopened) arrive with the state machine in step 1.3.
-Tenant Changed is written in 1.1 by start_support.overrides.hd_ticket.
+lifecycle types (Created, Status Changed, Assignment Changed, Priority Changed,
+Resolved, Reopened) are written by start_support.lifecycle (Spec 1.3). Tenant Changed
+is written by start_support.overrides.hd_ticket (1.1).
 """
 
 import json
@@ -38,14 +38,22 @@ def record(
 	actor: str | None = None,
 	actor_type: str = "User",
 	idempotency_key: str | None = None,
+	occurred_at=None,
 ):
-	"""Append one event. `technical_snapshot` goes to the permlevel-1 field, never into `data`."""
+	"""Append one event. `technical_snapshot` goes to the permlevel-1 field, never into `data`.
+
+	`occurred_at` defaults to now; only the 1.3 backfill passes the ticket's creation time.
+	An event whose `idempotency_key` already exists is not written again (Spec 1.3 §5).
+	"""
 	if event_type not in EVENT_TYPES:
 		frappe.throw(_("Unknown Ticket Event type {0}").format(frappe.bold(event_type)))
 	if actor_type not in ACTOR_TYPES:
 		frappe.throw(_("Unknown actor type {0}").format(frappe.bold(actor_type)))
 	if event_type in REASON_REQUIRED and not (reason or "").strip():
 		frappe.throw(_("A reason is required for {0}.").format(_(event_type)))
+
+	if idempotency_key and frappe.db.exists("Ticket Event", {"idempotency_key": idempotency_key}):
+		return None
 
 	event = frappe.get_doc(
 		{
@@ -58,7 +66,7 @@ def record(
 			"data": json.dumps(data, default=str, sort_keys=True) if data else None,
 			"technical_snapshot": technical_snapshot or None,
 			"stage": stage,
-			"occurred_at": now_datetime(),
+			"occurred_at": occurred_at or now_datetime(),
 			"actor": actor or frappe.session.user,
 			"actor_type": actor_type,
 			"idempotency_key": idempotency_key or None,
