@@ -195,3 +195,68 @@ class TestHelpdeskThemeBrowser(IntegrationTestCase):
 		self.assertTrue(r["redrawn"])
 		self.assertTrue(r["pageAlive"])
 		self.assertEqual(r["errors"], [])
+
+	def test_internal_note_marking_and_status_dots(self):
+		"""1.5 acceptance fixes 1 and 2 (PRD §12.3): the composer's Comment reads
+		"Internal note", its editor and timeline comment rows carry the violet internal
+		edge and an "Internal" badge; status dots use the token colours. The comment box
+		is opened (no text typed, nothing sent); the comment row is a probe element."""
+		ticket = frappe.db.get_value("HD Ticket", {}, "name", order_by="creation desc")
+		if not ticket:
+			self.skipTest("No HD Ticket on this site to open")
+
+		ready_js = """(() => {
+		  const st = window.__ssNote || (window.__ssNote = {phase: 0, errors: []});
+		  if (st.phase === 0) {
+		    const b = [...document.querySelectorAll('.comm-area button')].find(b => /^(Comment|Internal note)$/.test(b.innerText.trim()));
+		    if (!b || !document.querySelector('.activities')) return false;
+		    window.addEventListener('error', (e) => st.errors.push(String(e.message)));
+		    b.click();
+		    const row = document.createElement('div');
+		    row.setAttribute('data-type', 'comment'); row.setAttribute('data-ss-probe', '1');
+		    row.innerHTML = '<div class="timeline-card"><div class="flex"><span class="font-medium">Probe</span></div></div>';
+		    document.querySelector('.activities').appendChild(row);
+		    const dots = document.createElement('div'); dots.setAttribute('data-ss-probe', '1');
+		    dots.innerHTML = ['ink-gray-9', 'gray-500', 'yellow-500', 'blue-500', 'violet-500', 'green-500']
+		      .map(c => '<svg class="!text-' + c + '" data-c="' + c + '"></svg>').join('');
+		    document.body.appendChild(dots);
+		    st.phase = 1; st.t = Date.now(); return false;
+		  }
+		  return Date.now() - st.t > 1500;
+		})()"""
+		result_js = """(() => {
+		  const color = (v) => { const d = document.createElement('div'); d.style.color = v; document.body.appendChild(d);
+		    const c = getComputedStyle(d).color; d.remove(); return c; };
+		  const box = document.querySelector('.comm-area [data-ss-internal=editor]');
+		  const card = document.querySelector('[data-ss-probe] > .timeline-card');
+		  const dots = {};
+		  document.querySelectorAll('svg[data-c]').forEach(s => { dots[s.dataset.c] = getComputedStyle(s).color; });
+		  return {
+		    labels: [...document.querySelectorAll('.comm-area button')].map(b => b.innerText.trim()).filter(Boolean),
+		    editor: !!box, editorVisible: !!box && box.offsetParent !== null,
+		    editorEdge: box && getComputedStyle(box).borderInlineStartColor,
+		    hint: box && (box.querySelector('.ss-internal-hint') || {}).innerText,
+		    cardEdge: getComputedStyle(card).borderInlineStartColor,
+		    cardBadge: (card.querySelector('.ss-internal-badge') || {}).textContent,
+		    internal: color('var(--internal)'),
+		    dots, tokens: {neutral: color('var(--ink-2)'), grey: color('var(--ink-3)'), accent: color('var(--accent)'),
+		      info: color('var(--info)'), internal: color('var(--internal)'), success: color('var(--success)')},
+		    errors: window.__ssNote.errors,
+		  };
+		})()"""
+		with HeadlessPage(self.chrome, self.host, self.port) as page:
+			r = page.open_and_evaluate(f"/helpdesk/tickets/{ticket}", self.sid, ready_js, result_js, timeout=90)
+
+		self.assertIn("Internal note", r["labels"])
+		self.assertNotIn("Comment", r["labels"])
+		self.assertTrue(any(l.startswith("Internal note (") for l in r["labels"]), r["labels"])
+		self.assertTrue(r["editor"] and r["editorVisible"])
+		self.assertEqual(r["editorEdge"], r["internal"])
+		self.assertIn("Only Start Dynamics staff will see this", r["hint"])
+		self.assertEqual(r["cardEdge"], r["internal"])
+		self.assertEqual(r["cardBadge"], "Internal")
+		t = r["tokens"]
+		expected = {"ink-gray-9": t["neutral"], "gray-500": t["grey"], "yellow-500": t["accent"],
+			"blue-500": t["info"], "violet-500": t["internal"], "green-500": t["success"]}  # fmt: skip
+		self.assertEqual(r["dots"], expected)
+		self.assertEqual(r["errors"], [])

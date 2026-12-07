@@ -6,6 +6,9 @@ Every step only fills what is missing and never overwrites an admin's later choi
 - English Translation "Replied" -> "Pending Customer" (decision U3). The stored status
   stays "Replied".
 - HD Form Script "Start Support - Project by customer" on the new-ticket page (§7, U5).
+- Status colours (1.5 acceptance fix 1, 2026-12-08): red/orange/amber stay reserved for
+  SLA meaning. Set on every migrate (the decided scheme), through the document so
+  Helpdesk's own status rules apply. helpdesk-theme.css maps each option to a token.
 """
 
 import frappe
@@ -15,6 +18,19 @@ BRAND_MARK = "/assets/start_support/brand/starterp-mark.svg"
 BRAND_SETTINGS = {"brand_name": BRAND_NAME, "brand_logo": BRAND_MARK, "favicon": BRAND_MARK}
 
 PENDING_CUSTOMER = {"language": "en", "source_text": "Replied", "translated_text": "Pending Customer"}
+
+# Helpdesk colour option per status -> token (helpdesk-theme.css): Black = neutral (--ink-2),
+# Yellow = accent (lime), Blue = info, Violet = internal, Green = success, Gray = --ink-3.
+STATUS_COLOURS = {
+	"Open": "Black",
+	"Triaged": "Black",
+	"In Progress": "Yellow",
+	"Replied": "Blue",
+	"Pending Internal": "Violet",
+	"Resolved": "Green",
+	"Closed": "Gray",
+	"Cancelled": "Gray",
+}
 
 PROJECT_SCRIPT_NAME = "Start Support - Project by customer"
 PROJECT_SCRIPT = """\
@@ -42,6 +58,20 @@ def ensure_workspace():
 	ensure_brand()
 	ensure_pending_customer_label()
 	ensure_project_script()
+	ensure_status_colours()
+
+
+def ensure_status_colours():
+	changed = []
+	for status, colour in STATUS_COLOURS.items():
+		if not frappe.db.exists("HD Ticket Status", status):
+			continue
+		doc = frappe.get_doc("HD Ticket Status", status)
+		if doc.color != colour:
+			doc.color = colour
+			doc.save(ignore_permissions=True)
+			changed.append(status)
+	return changed
 
 
 def ensure_brand():

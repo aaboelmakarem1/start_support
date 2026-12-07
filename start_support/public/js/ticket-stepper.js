@@ -1,5 +1,6 @@
-/* Start Support: ticket progress stepper and "Pending Customer" list label
-   (Spec 1.5 §5 and §6, decision U4, approved 2026-12-08).
+/* Start Support: ticket progress stepper, "Pending Customer" list label and the
+   internal-note marking (Spec 1.5 §5 and §6, decision U4; 1.5 acceptance fix 2,
+   PRD §12.3, 2026-12-08).
 
    Loaded only by our /helpdesk page override (start_support/www/helpdesk/index.py).
    No Helpdesk code is changed and no Vue internals are used: this reads the page
@@ -84,15 +85,18 @@
     (data.stages || []).forEach(function (s, i) {
       if (i > 0) {
         var barEl = document.createElement("li");
-        barEl.className = "ss-step__bar" + (s.state === "done" || s.state === "current" ? " is-done" : "");
+        barEl.className = "ss-step__bar" + (s.state !== "upcoming" ? " is-done" : "");
         barEl.setAttribute("aria-hidden", "true");
         list.appendChild(barEl);
       }
       var li = document.createElement("li");
-      li.className = "ss-step" + (s.state === "done" ? " is-done" : s.state === "current" ? " is-current" : "");
+      li.className =
+        "ss-step" +
+        (s.state === "done" ? " is-done" : s.state === "current" ? " is-current" : s.state === "skipped" ? " is-skipped" : "");
       li.setAttribute("data-stage", s.stage);
       if (s.state === "current") li.setAttribute("aria-current", "step");
       if (s.reached_at) li.title = translate("Reached") + ": " + formatTime(s.reached_at);
+      else if (s.state === "skipped") li.title = translate("Skipped");
       var dot = document.createElement("span");
       dot.className = "ss-step__dot";
       dot.setAttribute("aria-hidden", "true");
@@ -157,6 +161,7 @@
 
   var sync = safe(function () {
     relabelList();
+    markInternal();
     var ticket = currentTicket();
     if (!ticket) {
       state.ticket = null;
@@ -176,6 +181,61 @@
     state.ticket = ticket;
     state.headerText = text;
     if ((changed || missing) && !state.inflight) load(ticket);
+  });
+
+  // --- internal notes (1.5 acceptance fix 2) -----------------------------------------
+  // Helpdesk's composer (.comm-area) is a toolbar (Reply, Comment), the reply box and
+  // the comment box. Comments are internal (HD Ticket Comment), so they read as
+  // "Internal note" here only (not a site-wide Translation) and the editor is marked
+  // violet with the design's hint. Timeline comment rows get an "Internal" badge.
+  var COMMENT_LABEL = /^Comment(\s*\(.*\))?$/;
+
+  function relabelButton(button) {
+    var walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var text = node.nodeValue.trim();
+      var m = text.match(COMMENT_LABEL);
+      if (!m) continue;
+      node.nodeValue = translate("Internal note") + (m[1] ? " " + m[1].trim() : "");
+      button.setAttribute("data-ss-internal", "button");
+    }
+  }
+
+  var markInternal = safe(function () {
+    var areas = document.querySelectorAll(".comm-area");
+    for (var i = 0; i < areas.length; i++) {
+      var area = areas[i];
+      var buttons = area.querySelectorAll("button");
+      for (var b = 0; b < buttons.length; b++) relabelButton(buttons[b]);
+      var box = area.lastElementChild;
+      if (!box || box === area.firstElementChild || !box.querySelector("[contenteditable]")) continue;
+      if (box.getAttribute("data-ss-internal") !== "editor") box.setAttribute("data-ss-internal", "editor");
+      if (!box.querySelector(".ss-internal-hint")) {
+        var hint = document.createElement("div");
+        hint.className = "ss-internal-hint";
+        var badge = document.createElement("span");
+        badge.className = "ss-internal-badge";
+        badge.textContent = translate("Internal");
+        var text = document.createElement("span");
+        text.textContent = translate("Only Start Dynamics staff will see this");
+        hint.appendChild(badge);
+        hint.appendChild(text);
+        box.insertBefore(hint, box.firstChild);
+      }
+    }
+    var cards = document.querySelectorAll('[data-type="comment"] > .timeline-card');
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      if (card.querySelector(".ss-internal-badge")) continue;
+      var name = card.querySelector(".font-medium");
+      if (!name || !name.parentElement) continue;
+      var tag = document.createElement("span");
+      tag.className = "ss-internal-badge";
+      tag.setAttribute("data-ss-internal", "badge");
+      tag.textContent = translate("Internal");
+      name.parentElement.appendChild(tag);
+    }
   });
 
   var relabelList = safe(function () {

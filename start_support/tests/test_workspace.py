@@ -121,6 +121,19 @@ class TestWorkspaceSetup(LifecycleTestCase):
 		self.assertIn(row.script, get_form_script("HD Ticket", apply_on_new_page=True) or [])
 		self.assertNotIn(row.script, get_form_script("HD Ticket", apply_on_new_page=True, is_customer_portal=True) or [])
 
+	def test_status_colours(self):
+		frappe.db.set_value("HD Ticket Status", "Triaged", "color", "Orange")
+		self.assertEqual(workspace.ensure_status_colours(), ["Triaged"])
+		self.assertEqual(workspace.ensure_status_colours(), [])
+		colours = dict(frappe.get_all("HD Ticket Status", fields=["name", "color"], as_list=True))
+		for status, colour in workspace.STATUS_COLOURS.items():
+			self.assertEqual(colours.get(status), colour, status)
+		# Red, orange and amber stay reserved for SLA meaning.
+		self.assertFalse({"Red", "Orange", "Amber"} & set(workspace.STATUS_COLOURS.values()))
+		css = (APP / "public" / "css" / "helpdesk-theme.css").read_text()
+		for cls in ("ink-gray-9", "gray-500", "yellow-500", "blue-500", "violet-500", "green-500"):
+			self.assertIn(f"svg.\\!text-{cls}", css)
+
 	def test_customer_row_before_project_on_new_ticket_form(self):
 		from helpdesk.helpdesk.doctype.hd_ticket_template.api import get_one
 		from start_support.setup.install import add_default_template_fields
@@ -158,8 +171,10 @@ class TestTicketProgress(LifecycleTestCase):
 		data = self.progress(self.cs, ticket)
 		self.assertEqual(data["current"], "In Progress")
 		states = self.states(data)
-		for stage in ("Received", "Triaged", "Routed", "Assigned"):
-			self.assertEqual(states[stage], "done", stage)
+		# The fixture sets the team and status directly (no events): never reached ->
+		# skipped (1.5 acceptance, optional fix); Received and Assigned have events.
+		self.assertEqual((states["Received"], states["Assigned"]), ("done", "done"))
+		self.assertEqual((states["Triaged"], states["Routed"]), ("skipped", "skipped"))
 		self.assertEqual(states["Pending / Review"], "upcoming")
 		current = next(s for s in data["stages"] if s["state"] == "current")
 		self.assertTrue(current["reached_at"])
@@ -189,6 +204,14 @@ class TestTicketProgress(LifecycleTestCase):
 		data = self.progress(self.cs, ticket)
 		self.assertEqual(data["reopened_count"], 1)
 		self.assertIn(data["current"], ("In Progress", "Assigned"))
+
+	def test_backfilled_history_shows_past_stages_as_done(self):
+		ticket = self.new_ticket()
+		self.assign(ticket)
+		self.set_status(self.cs, ticket, IN_PROGRESS)
+		frappe.db.set_value("Ticket Event", {"ticket": ticket, "event_type": "Created"}, "data", '{"backfilled": 1}')
+		states = self.states(self.progress(self.cs, ticket))
+		self.assertEqual({states[s] for s in ("Received", "Triaged", "Routed", "Assigned")}, {"done"})
 
 	def test_permission_and_no_internal_data(self):
 		ticket = self.new_ticket(team=False)

@@ -19,7 +19,7 @@ STAGE_LABELS = {"Pending / Review": "Review"}
 
 @frappe.whitelist(methods=["GET"])
 def ticket_progress(ticket: str) -> dict:
-	"""The ticket's stepper: the 8 stages, the current one, the ones completed, when each
+	"""The ticket's stepper: the 8 stages, the current one, the ones completed or skipped, when each
 	was reached in the current cycle, and how often the ticket was reopened.
 	Needs read permission on the ticket. Returns no event data or technical snapshot."""
 	if not frappe.db.exists(lifecycle.TICKET, ticket):
@@ -30,7 +30,7 @@ def ticket_progress(ticket: str) -> dict:
 	events = frappe.get_all(
 		"Ticket Event",
 		filters={"ticket": ticket},
-		fields=["event_type", "from_value", "to_value", "stage", "occurred_at"],
+		fields=["event_type", "from_value", "to_value", "stage", "occurred_at", "data"],
 		order_by="occurred_at asc, creation asc, name asc",
 	)
 	current = lifecycle.derive_stage(events, lifecycle._ticket_state(doc))
@@ -43,6 +43,11 @@ def ticket_progress(ticket: str) -> dict:
 	for e in events[start:]:
 		if e.stage and e.stage not in reached:
 			reached[e.stage] = e.occurred_at
+	# "Skipped" needs the ticket's full history: tickets whose Created event was
+	# backfilled (before 1.3) have no stage records, so their past stages show as done.
+	created = next((e for e in events if e.event_type == "Created"), None)
+	full_history = bool(created) and not frappe.parse_json(created.data or "{}").get("backfilled")
+	ever = {e.stage for e in events if e.stage} | {"Received"} if full_history else set(lifecycle.STAGES)
 
 	stages = []
 	for i, stage in enumerate(lifecycle.STAGES):
@@ -53,7 +58,7 @@ def ticket_progress(ticket: str) -> dict:
 			{
 				"stage": stage,
 				"label": _(label),
-				"state": "done" if i < index else "current" if i == index else "upcoming",
+				"state": _state(i, index, stage in ever),
 				"reached_at": reached.get(stage) if i <= index else None,
 			}
 		)
@@ -63,6 +68,14 @@ def ticket_progress(ticket: str) -> dict:
 		"stages": stages,
 		"reopened_count": sum(1 for e in events if e.event_type == "Reopened"),
 	}
+
+
+def _state(i: int, index: int, ever_reached: bool) -> str:
+	"""Before the current stage: "done" if the ticket's events ever reached it, else
+	"skipped" (shown dimmed; 1.5 acceptance, optional fix)."""
+	if i < index:
+		return "done" if ever_reached else "skipped"
+	return "current" if i == index else "upcoming"
 
 
 @frappe.whitelist(methods=["GET", "POST"])  # frappe-ui `call` in form scripts posts; read-only

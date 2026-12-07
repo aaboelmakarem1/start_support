@@ -49,8 +49,8 @@ FINISHED = (RESOLVED, CLOSED, CANCELLED)  # category Resolved
 # Created by after_migrate when missing; never renamed or deleted. Pending Internal keeps
 # the SLA running (category Open, decision T7).
 NEW_STATUSES = (
-	{"label_agent": TRIAGED, "category": "Open", "label_customer": "Open", "color": "Orange"},
-	{"label_agent": IN_PROGRESS, "category": "Open", "label_customer": "In Progress", "color": "Amber"},
+	{"label_agent": TRIAGED, "category": "Open", "label_customer": "Open", "color": "Black"},
+	{"label_agent": IN_PROGRESS, "category": "Open", "label_customer": "In Progress", "color": "Yellow"},
 	{"label_agent": PENDING_INTERNAL, "category": "Open", "label_customer": "In Progress", "color": "Violet"},
 	{"label_agent": CANCELLED, "category": "Resolved", "label_customer": "Cancelled", "color": "Gray"},
 )  # fmt: skip

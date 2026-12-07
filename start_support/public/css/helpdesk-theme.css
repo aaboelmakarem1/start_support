@@ -173,3 +173,50 @@ html[data-theme] .grid.items-center.gap-4.px-2 .rounded-full.select-none {
 .ss-step__bar { flex: 1; min-width: 16px; height: 1.5px; background: var(--border-subtle); margin: 0 8px; }
 .ss-step__bar.is-done { background: var(--accent); }
 .ss-stepper__meta { font: 500 11px/16px var(--font-mono); letter-spacing: 0.04em; color: var(--ink-3); white-space: nowrap; }
+
+/* ---- 1.5 acceptance fixes (2026-12-08) ---------------------------------------------- */
+
+/* Fix 1: status dots. HD Ticket Status colour options (setup/workspace.py STATUS_COLOURS)
+   map to tokens; red/orange/amber stay reserved for SLA meaning. Helpdesk draws the
+   dots as `svg.!text-<colour>-500` (shared/src/ticketStatus.ts), hence !important. */
+html[data-theme] svg.\!text-ink-gray-9 { color: var(--ink-2) !important; }   /* Black: neutral */
+html[data-theme] svg.\!text-gray-500 { color: var(--ink-3) !important; }      /* Gray: grey */
+html[data-theme] svg.\!text-yellow-500 { color: var(--accent) !important; }   /* Yellow: accent */
+html[data-theme] svg.\!text-blue-500 { color: var(--info) !important; }       /* Blue: info */
+html[data-theme] svg.\!text-violet-500 { color: var(--internal) !important; } /* Violet: internal */
+html[data-theme] svg.\!text-green-500 { color: var(--success) !important; }   /* Green: success */
+
+/* Fix 2 (PRD §12.3): internal notes read as internal. Timeline comment rows
+   (framework ActivityTimeline marks them data-type="comment") and the internal-note
+   editor (marked by ticket-stepper.js) get the violet internal edge. Agent UI only:
+   the portal never loads this stylesheet. */
+html[data-theme] [data-type="comment"] > .timeline-card {
+  border-inline-start: 3px solid var(--internal);
+}
+html[data-theme] [data-ss-internal="editor"] {
+  border-inline-start: 3px solid var(--internal);
+  background: var(--internal-subtle);
+}
+.ss-internal-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font: 500 11px/18px var(--font-sans);
+  color: var(--internal);
+  background: var(--internal-subtle);
+  white-space: nowrap;
+}
+.ss-internal-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px 0;
+  font-size: 12px;
+  color: var(--internal);
+}
+
+/* Optional fix: stepper stages never reached in this ticket's events are dimmed. */
+.ss-step.is-skipped { color: var(--ink-3); opacity: 0.55; }
+.ss-step.is-skipped .ss-step__dot { border-style: dashed; }
