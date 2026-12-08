@@ -1,7 +1,7 @@
 # Pre-launch checklist (Start Support)
 
 Items that must be closed or explicitly accepted before go-live. Each links to the record
-that raised it. Status as of 2026-12-07.
+that raised it. Status as of 2026-12-08 (Phase 1 report).
 
 ## Open items
 
@@ -14,9 +14,13 @@ that raised it. Status as of 2026-12-07.
 | 5 | Non-allowlisted endpoints are not wrapped (e.g. `frappe.desk.reportview.get_count`); `block_endpoints` must stay on in production | Spec 1.2 §15.5 | Ops | Open |
 | 6 | Data retention and anonymisation policy for tickets and events (S7) | Spec 1.1 amendment 3 | Ahmed | Open |
 | 7 | AGPL legal review of building on Helpdesk | ADR-001 | Ahmed | Open |
+| 8 | Brand: approve the lockup, or set HD Settings `brand_name`, `brand_logo`, `favicon` to client values, before any client uses the portal | Spec 1.5 G4; runbook | Ahmed | Open |
+| 9 | **Outgoing email account** configured and tested on the target site: an agent's email reply works (E-2) and a customer's portal reply on an assigned ticket succeeds (upstream U-2). Re-run UAT steps U5 and U6 with delivery to test addresses. | Phase 1 report R-E2, R-E2b | Ops | Open (blocks real use) |
+| 10 | On any site cloned from `start.erp`: team Billing and its round-robin rule contain the test user `ss.tl.test@example.com` (added for the UAT) | Phase 1 report §4 | Ops | Open |
 
 ## Environment gaps
 
 | ID | Gap | Effect | Tied to | Action |
 |---|---|---|---|---|
 | E-1 | Redis on this bench has no RediSearch module (`FT.CREATE` fails in `helpdesk.search.build_index`) | Helpdesk search cannot be built or tested here | Decision D5 (separate bench; `phase-1-plan.md`). The bench is shared with the live `ama.erp` site, so Redis is not changed. | Run checklist item 1 on the separate Start Support bench (or staging) with a Redis that has RediSearch |
+| E-2 | No outgoing email account on `start.erp` (and no `mail_server` in its config) | Agent email replies are refused; customer portal replies on assigned tickets fail (U-2) | Item 9 | Configure an account on the target site; on test sites mute per site only |

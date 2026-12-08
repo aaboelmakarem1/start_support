@@ -47,7 +47,7 @@ def ticket_progress(ticket: str) -> dict:
 	# backfilled (before 1.3) have no stage records, so their past stages show as done.
 	created = next((e for e in events if e.event_type == "Created"), None)
 	full_history = bool(created) and not frappe.parse_json(created.data or "{}").get("backfilled")
-	ever = {e.stage for e in events if e.stage} | {"Received"} if full_history else set(lifecycle.STAGES)
+	ever = (_reached_stages(events) | {"Received"}) if full_history else set(lifecycle.STAGES)
 
 	stages = []
 	for i, stage in enumerate(lifecycle.STAGES):
@@ -68,6 +68,20 @@ def ticket_progress(ticket: str) -> dict:
 		"stages": stages,
 		"reopened_count": sum(1 for e in events if e.event_type == "Reopened"),
 	}
+
+
+def _reached_stages(events) -> set:
+	"""Stages the ticket ever reached: each event's stored stage, plus the stage a status
+	change itself stands for. A ticket routed and auto-assigned before it is set to Triaged
+	stores that status change at stage "Assigned", yet it was triaged (UAT 1.6, ticket 0011)."""
+	reached = {e.stage for e in events if e.stage}
+	for e in events:
+		if e.event_type == "Status Changed":
+			if e.to_value == lifecycle.TRIAGED:
+				reached.add("Triaged")
+			elif e.to_value in lifecycle.STATUS_STAGE:
+				reached.add(lifecycle.STATUS_STAGE[e.to_value])
+	return reached
 
 
 def _state(i: int, index: int, ever_reached: bool) -> str:

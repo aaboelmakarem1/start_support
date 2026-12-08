@@ -27,6 +27,12 @@ names; on this bench that is `start.erp` only.
 | **Never press Helpdesk's "Sync customers" button** | It also creates ERPNext Customers from any unlinked HD Customer (risk N1). The backfill plan lists unlinked HD Customers for review instead. | Spec 1.4 M1, N1 |
 | "Tenant required" | Switches on by itself with a customer's first Support Tenant; only a Support Manager can turn it off. | Spec 1.4 M3 |
 
+## Email
+
+| Item | Action | Source |
+|---|---|---|
+| No outgoing email account | Agent email replies are refused and customer portal replies on assigned tickets fail (HTTP 500, upstream U-2). Configure an outgoing account before real use. On a test site only, `bench --site <site> set-config mute_emails 1` for a test run, then remove the key. | Phase 1 report R-E2, R-E2b |
+
 ## Tickets
 
 | Item | Action | Source |

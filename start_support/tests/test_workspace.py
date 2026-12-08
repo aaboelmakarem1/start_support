@@ -16,7 +16,7 @@ from frappe.utils import set_request
 from frappe.website.serve import get_response
 
 from start_support import api, lifecycle
-from start_support.lifecycle import CANCELLED, IN_PROGRESS, REPLIED, RESOLVED
+from start_support.lifecycle import CANCELLED, IN_PROGRESS, REPLIED, RESOLVED, TRIAGED
 from start_support.setup import workspace
 from start_support.tests.test_lifecycle import RESOLUTION, LifecycleTestCase
 
@@ -179,6 +179,17 @@ class TestTicketProgress(LifecycleTestCase):
 		current = next(s for s in data["stages"] if s["state"] == "current")
 		self.assertTrue(current["reached_at"])
 		self.assertEqual(data["current"], frappe.db.get_value("HD Ticket", ticket, "ss_stepper_stage"))
+
+	def test_triaged_after_routing_is_done_not_skipped(self):
+		# UAT 1.6 order: team set and auto-assigned first, status Triaged after; the status
+		# event is stored at stage "Assigned", but the ticket was triaged.
+		ticket = self.new_ticket()
+		self.assign(ticket)
+		self.set_status(self.cs, ticket, TRIAGED)
+		self.set_status(self.cs, ticket, IN_PROGRESS)
+		states = self.states(self.progress(self.cs, ticket))
+		self.assertEqual(states["Triaged"], "done")
+		self.assertEqual(states["Routed"], "skipped")
 
 	def test_review_label_and_cancelled(self):
 		ticket = self.new_ticket()
