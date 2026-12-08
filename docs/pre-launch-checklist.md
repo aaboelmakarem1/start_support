@@ -15,7 +15,8 @@ that raised it. Status as of 2026-12-08 (Phase 1 report).
 | 6 | Data retention and anonymisation policy for tickets and events (S7) | Spec 1.1 amendment 3 | Ahmed | Open |
 | 7 | AGPL legal review of building on Helpdesk | ADR-001 | Ahmed | Open |
 | 8 | Brand: approve the lockup, or set HD Settings `brand_name`, `brand_logo`, `favicon` to client values, before any client uses the portal | Spec 1.5 G4; runbook | Ahmed | Open |
-| 9 | **Outgoing email account** configured and tested on the target site: an agent's email reply works (E-2) and a customer's portal reply on an assigned ticket succeeds (upstream U-2). Re-run UAT steps U5 and U6 with delivery to test addresses. | Phase 1 report R-E2, R-E2b | Ops | Open (blocks real use) |
+| 9 | **Outgoing email account** configured and tested on the target site: an agent's email reply works (E-2) and a customer's portal reply on an assigned ticket succeeds (upstream U-2). Re-run UAT steps U5 and U6 with delivery to test addresses. **Update 2026-12-08:** on `start.erp`, HD Settings `enable_reply_email_to_agent` is now 0 (runbook, Email), so the portal-reply failure (R-E2b / U-2) no longer occurs there (checked on ticket 0009, rolled back). Agent email replies (R-E2) still need the account. | Phase 1 report R-E2, R-E2b | Ops | Open (blocks real use; R-E2b mitigated on `start.erp`) |
+| 11 | **Agent reply-notice email stays off** on the target site: HD Settings `enable_reply_email_to_agent` = 0 (a DB setting, not a fixture; a new or restored site gets Helpdesk's default 1). Decide with Ahmed whether to re-enable it once the outgoing account works. | Runbook, Email (2026-12-08) | Ops / Ahmed | Open (set on `start.erp` 2026-12-08) |
 | 10 | On any site cloned from `start.erp`: team Billing and its round-robin rule contain the test user `ss.tl.test@example.com` (added for the UAT) | Phase 1 report §4 | Ops | Open |
 
 ## Environment gaps
